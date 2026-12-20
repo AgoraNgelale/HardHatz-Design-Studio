@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HardHatz Design Studio — Website Concepts</title>
+<meta name="description" content="HardHatz Web Design's collection of complete website concepts and reusable designs.">
+<link rel="stylesheet" href="styles.css"><script src="script.js" defer></script>
+</head>
+<body>
+<header class="header"><div class="wrap nav">
+<a href="./" class="brand"><img src="assets/hardhatz-logo.webp" alt="HardHatz Web Design"><span class="brand-text">HardHatz <strong>Studio</strong><small>DESIGN CONCEPTS</small></span></a>
+<nav aria-label="Main navigation"><a class="current" href="./">Studio</a><a href="https://agorangelale.github.io/Styling-assets-/">Design Vault</a></nav>
+<a class="github-link" href="https://github.com/AgoraNgelale/HardHatz-Design-Studio" target="_blank" rel="noopener">GitHub repository <span aria-hidden="true">↗</span></a>
+</div></header>
+<main class="wrap">
+<section class="intro"><div class="intro-content"><span class="kicker"><span></span> HARDHATZ WEB DESIGN</span><h1>Design <em>Studio.</em></h1><p>A working collection of complete website concepts, built for real businesses and ready to evolve.</p></div><div class="intro-stat"><span id="project-number">—</span><small>Website concepts</small></div></section>
+<section aria-labelledby="gallery-heading" class="gallery">
+<div class="gallery-heading"><h2 id="gallery-heading">Website concepts</h2><span id="result-count" aria-live="polite">Loading projects…</span></div>
+<div class="toolbar"><div class="filters" id="filters" role="group" aria-label="Filter by industry"><button class="active" data-category="All" aria-pressed="true">All concepts</button></div><label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="Search concepts…" aria-label="Search concepts"></label></div>
+<div class="project-grid" id="project-grid"></div>
+<div class="empty" id="empty" hidden>No concepts match your search. <button id="clear">Clear filters</button></div>
+<div id="error" class="empty" hidden>Unable to load the project library. <button onclick="location.reload()">Try again</button></div>
+<noscript><p>Enable JavaScript to browse the gallery, or open the <a href="https://github.com/AgoraNgelale/A-A-backflow">A-A Backflow repository</a>.</p></noscript>
+</section>
+<section class="workflow"><div class="workflow-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M6 7.5v9M18 8.5c0 4-4 6-12 6"/></svg></div><div><h3>Independent by design.</h3><p>Each concept has a separate repository. Update a project and its live preview evolves without rebuilding the gallery.</p></div><a href="https://github.com/AgoraNgelale/HardHatz-Design-Studio/blob/main/README.md" target="_blank" rel="noopener">Add a concept ↗</a></section>
+</main>
+<footer class="wrap footer"><span>© HardHatz Web Design</span><span>Independent concepts · Not official client websites</span><a href="https://agorangelale.github.io/Styling-assets-/">Design Vault ↗</a></footer>
+<template id="project-template"><article class="project-card"><a class="preview-frame" target="_blank" rel="noopener"><div class="browser-top"><span class="dots"><i></i><i></i><i></i></span><span class="preview-domain"></span><span></span></div><div class="preview-art"><img loading="lazy" alt=""><div class="preview-overlay"><span class="preview-industry"></span><strong class="preview-title"></strong></div><span class="view-overlay">Open website ↗</span></div></a><div class="card-body"><div class="card-meta"><span class="industry"></span><span class="status"></span></div><h3 class="project-name"></h3><p class="description"></p><div class="tags"></div><div class="card-actions"><a class="primary" target="_blank" rel="noopener">Live preview ↗</a><a class="secondary" target="_blank" rel="noopener">Source code ↗</a></div></div></article></template>
+</body></html>
