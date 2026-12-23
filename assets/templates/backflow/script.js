@@ -24,4 +24,19 @@ menu.addEventListener('click',()=>{
 });
 nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open menu')}));
 
-// Navigation is intentionally instant; no scroll listeners or reveal observers.
+// Navigation remains instant; reveal motion does not alter scrolling.
+
+// Content is always visible. One shared observer triggers a short entrance only once.
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const revealTargets = document.querySelectorAll(
+    '.section-head, .service-card, .steps article, .quality-grid article, .owner-photo, .owner-copy, .testimonial, .job-card, .neighborhood-grid'
+  );
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('hh-reveal');
+      observer.unobserve(entry.target);
+    }
+  }, {threshold: 0.14});
+  revealTargets.forEach(el => observer.observe(el));
+}

@@ -273,3 +273,25 @@ dialog::backdrop{backdrop-filter:none}
 
 /* Keep the demo disclosure compact and grouped rather than repeated. */
 .proof-title{font-size:10px;line-height:1.25;letter-spacing:.13em;text-transform:uppercase;color:#4c6555;font-weight:700;padding-top:13px}.community-trust .trust-grid{padding-top:12px}.owner-photo figcaption,.community-town figcaption{font-size:11px}.community-reviews .rating-summary{gap:6px}.testimonial .testimonial-top{justify-content:flex-start}@media(max-width:760px){.proof-title{padding-top:11px}.community-trust .trust-grid{padding-top:6px}}
+
+/* Lightweight, optional motion. No parallax, scroll-linked effects, or hidden content. */
+@keyframes hh-soft-in{from{opacity:.78;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hh-hero-in{from{opacity:.88;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hh-answer-in{from{opacity:.72;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+  .hero-copy{animation:hh-hero-in .45s cubic-bezier(.22,.72,.32,1)}
+  .hero .hero-visual{animation:hh-hero-in .55s cubic-bezier(.22,.72,.32,1) !important}
+  .hh-reveal{animation:hh-soft-in .38s cubic-bezier(.22,.72,.32,1)}
+  .questions details[open] p{animation:hh-answer-in .22s ease-out}
+  dialog[open]{animation-duration:.24s}
+  dialog::backdrop{animation-duration:.18s}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  .btn,.service-card,.testimonial,.job-card,.quality-grid article,.steps article{transition:translate .2s cubic-bezier(.22,.72,.32,1),border-color .2s,color .2s,background-color .2s}
+  .btn:hover{translate:0 -2px;transform:none}.btn:active{translate:0 0}
+  .service-card:hover,.testimonial:hover,.job-card:hover{translate:0 -3px;border-color:#8eaa96}
+  .quality-grid article:hover{translate:0 -2px;border-color:#d6b77c99}
+  .steps article:hover{translate:0 -2px;border-color:#a7bba9}
+  .photo-tag{transition:translate .22s cubic-bezier(.22,.72,.32,1)}
+  .photo-tag:hover{translate:0 -2px}
+}
