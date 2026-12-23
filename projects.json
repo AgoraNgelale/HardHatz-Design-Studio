@@ -8,6 +8,40 @@
     "repository": "https://github.com/AgoraNgelale/A-A-backflow",
     "image": "assets/aa-backflow.webp",
     "status": "Concept",
-    "tags": ["Service business", "Responsive", "Lead generation"]
+    "tags": [
+      "Service business",
+      "Responsive",
+      "Lead generation"
+    ]
+  },
+  {
+    "title": "Clearline — Backflow Master",
+    "industry": "Backflow testing",
+    "category": "Master templates",
+    "description": "A clean service-first design for annual tests, repair and utility notices, with a working demo request flow.",
+    "preview": "https://agorangelale.github.io/HardHatz-Design-Studio/assets/templates/backflow/",
+    "repository": "https://github.com/AgoraNgelale/HardHatz-Design-Studio/tree/main/assets/templates/backflow",
+    "image": "assets/templates/backflow/thumb.svg",
+    "status": "Master template",
+    "tags": [
+      "Responsive",
+      "Reusable",
+      "Demo intake"
+    ]
+  },
+  {
+    "title": "Ironfield — Septic Master",
+    "industry": "Septic & liquid waste",
+    "category": "Master templates",
+    "description": "Industrial navy and amber design for residential and commercial service requests, with independent configurable content.",
+    "preview": "https://agorangelale.github.io/HardHatz-Design-Studio/assets/templates/septic/",
+    "repository": "https://github.com/AgoraNgelale/HardHatz-Design-Studio/tree/main/assets/templates/septic",
+    "image": "assets/templates/septic/thumb.svg",
+    "status": "Master template",
+    "tags": [
+      "Responsive",
+      "Reusable",
+      "Demo intake"
+    ]
   }
 ]

@@ -10,7 +10,13 @@ A curated gallery of website concepts and reusable templates from HardHatz Web D
 |---|---|---|
 | A-A Backflow | [Preview](https://agorangelale.github.io/A-A-backflow/) | [Repository](https://github.com/AgoraNgelale/A-A-backflow) |
 
-Each concept lives in a separate repository and deploys independently. Updating a concept does not require updating this gallery.
+Individual client concepts live in separate repositories and deploy independently. The fictional master templates below live in this gallery so they can be reused quickly.
+
+## Master templates
+
+- [Backflow master](https://agorangelale.github.io/HardHatz-Design-Studio/assets/templates/backflow/)
+- [Septic/liquid waste master](https://agorangelale.github.io/HardHatz-Design-Studio/assets/templates/septic/)
+- [Master template configuration and generator](assets/templates/README.md)
 
 ## Add a project
 
