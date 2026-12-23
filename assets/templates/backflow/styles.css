@@ -439,7 +439,7 @@ dialog::backdrop{backdrop-filter:none}
 /* Keep the document canvas continuous with the footer on mobile, including
    the area revealed by browser chrome and rubber-band overscroll. */
 html{background-color:#142e28}
-body{min-height:100vh;min-height:100svh;background-color:var(--paper)}
+body{min-height:100vh;min-height:100svh;background-color:#142e28}
 footer{margin:0;background-color:#142e28}
 dialog:not([open]){display:none}
 @media(max-width:760px){
@@ -452,3 +452,13 @@ dialog:not([open]){display:none}
   .footer-bottom{gap:12px;line-height:1.55}
   .footer-bottom a{align-self:flex-start}
 }
+
+/* Safari uses the webpage's background to tint the area behind its chrome.
+   Keep the root AND body dark; paint the actual content independently. */
+html,body{background-color:#142e28}
+main{background-color:var(--paper)}
+.header{padding-top:env(safe-area-inset-top,0px)}
+#home,section[id]{scroll-margin-top:calc(var(--hh-sticky-offset) + env(safe-area-inset-top,0px))}
+.wrap{max-width:calc(100% - max(18px,env(safe-area-inset-left,0px)) - max(18px,env(safe-area-inset-right,0px)))}
+footer{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
