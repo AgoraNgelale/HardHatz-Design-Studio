@@ -92,7 +92,7 @@ if(closingBand && 'IntersectionObserver' in window){
   }
 }
 
-// Cycle visible trust seals every five seconds, without running a scroll loop.
+// Highlight each visible trust seal for 1.5s, then rest for five seconds.
 // Observe stationary cards, not the growing icons, to avoid edge jitter.
 {
   const strip=document.querySelector('.community-trust');
@@ -103,33 +103,36 @@ if(closingBand && 'IntersectionObserver' in window){
       const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
       const byCard=new Map(icons.map(icon=>[icon.parentElement,icon]));
       const visible=new Set();
-      let active=null,cursor=-1,timer=null,period=0,paused=false,pageActive=true;
-      const clearTimer=()=>{if(timer!==null){clearInterval(timer);timer=null}period=0};
-      const stop=()=>{clearTimer();active?.classList.remove('hh-trust-active');active=null};
-      const advance=()=>{
-        for(let i=1;i<=icons.length;i++){
-          const next=(cursor+i)%icons.length;
-          if(!visible.has(icons[next]))continue;
-          if(active!==icons[next]){
-            active?.classList.remove('hh-trust-active');
-            active=icons[next];
-            active.classList.add('hh-trust-active');
-          }
-          cursor=next;
+      let active=null,cycle=[],cursor=0,timer=null,paused=false,pageActive=true;
+      const allowed=()=>!paused && !motion.matches && !document.hidden && pageActive && visible.size>0;
+      const clearTimer=()=>{if(timer!==null){clearTimeout(timer);timer=null}};
+      const clearActive=()=>{active?.classList.remove('hh-trust-active');active=null};
+      const stop=()=>{clearTimer();clearActive();cycle=[];cursor=0};
+      const wait=(fn,ms)=>{timer=setTimeout(()=>{timer=null;fn()},ms)};
+      const showNext=()=>{
+        clearActive();
+        if(!allowed()){stop();return}
+        // Skip cards that have moved out of view during this round.
+        while(cursor<cycle.length && !visible.has(cycle[cursor]))cursor++;
+        if(cursor>=cycle.length){
+          // All highlights are off during the five-second intermission.
+          wait(startCycle,5000);
           return;
         }
+        active=cycle[cursor++];
+        active.classList.add('hh-trust-active');
+        wait(showNext,1500);
+      };
+      const startCycle=()=>{
+        if(!allowed()){stop();return}
+        cycle=icons.filter(icon=>visible.has(icon));cursor=0;
+        showNext();
       };
       const sync=()=>{
         toggle.hidden=motion.matches;
-        if(paused || motion.matches || document.hidden || !pageActive || !visible.size){stop();return}
-        if(!active || !visible.has(active)){
-          active?.classList.remove('hh-trust-active');active=null;advance();
-        }
-        const nextPeriod=visible.size>1?5000/visible.size:0;
-        if(nextPeriod!==period){
-          clearTimer();
-          if(nextPeriod){period=nextPeriod;timer=setInterval(advance,nextPeriod)}
-        }
+        if(!allowed()){stop();return}
+        if(active && !visible.has(active)){clearTimer();showNext();return}
+        if(timer===null)startCycle();
       };
       const observer=new IntersectionObserver(entries=>{
         for(const entry of entries){
