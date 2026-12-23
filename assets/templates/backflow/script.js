@@ -62,3 +62,11 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
     }
   });
 }
+
+// Demo call buttons show the fictional number without initiating a call.
+// Real company builds use an ordinary tel: link instead.
+const phoneDemo=document.querySelector('#phone-demo');
+if(phoneDemo){
+  document.querySelectorAll('[data-demo-phone]').forEach(button=>button.addEventListener('click',()=>phoneDemo.showModal()));
+  phoneDemo.addEventListener('click',event=>{if(event.target===phoneDemo)phoneDemo.close()});
+}

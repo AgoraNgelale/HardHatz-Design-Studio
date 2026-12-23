@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a reusable A-A-inspired service website from an editable JSON profile."""
-import argparse, html, json, shutil
+import argparse, html, json, shutil, re
 from pathlib import Path
 from string import Template
 from urllib.parse import urlsplit
@@ -44,6 +44,34 @@ def community_parts(cfg, values):
         "community_sections":Template((ROOT/"about-default.html").read_text()).substitute(values),
     }
 
+def phone_parts(cfg, values):
+    icon="<svg class=\"call-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.6 3.5 9.8 7a1.1 1.1 0 0 1 .1 1.5L8.2 10c1.3 2.5 3.1 4.3 5.7 5.6l1.6-1.6a1.1 1.1 0 0 1 1.5.1l3.5 3.2a1.2 1.2 0 0 1 .1 1.7l-1.5 1.6c-1.6 1.6-7.4-.5-11.2-4.4S1.9 6.5 3.5 4.9L5 3.4a1.2 1.2 0 0 1 1.6.1Z\"/></svg>"
+    if cfg.get("community_mode")=="demo":
+        number=cfg.get("demo_phone","")
+        if not re.fullmatch(r"\(\d{3}\) 555-01\d{2}",number):
+            raise ValueError("Demo phone must use a reserved fictional 555-01xx number")
+        n=html.escape(number,quote=True)
+        return {
+            "header_phone":f'<button type="button" class="header-phone" data-demo-phone aria-label="Call {n}, demonstration number">{icon}<span><span class="call-word">Call </span>{n}</span></button>',
+            "footer_phone":f'<button type="button" class="footer-phone" data-demo-phone aria-label="Call {n}, demonstration number">{icon}<span>{n}</span></button>',
+            "call_dialog":f'<dialog id="phone-demo" aria-labelledby="phone-demo-title"><form method="dialog"><div class="dialog-head"><div><div class="eyebrow blue">PHONE SERVICE</div><h2 id="phone-demo-title">Call {n}</h2></div><button class="close" type="submit" aria-label="Close">×</button></div><p class="demo-alert">This is a fictional phone number. No call was placed.</p><button class="btn submit" type="submit">Close</button></form></dialog>',
+        }
+    phone=cfg.get("verified_phone")
+    if not phone:
+        return {"header_phone":"","footer_phone":"","call_dialog":""}
+    raw=phone["tel"]
+    if not re.fullmatch(r"\+[1-9]\d{6,14}",raw):
+        raise ValueError("verified_phone.tel must be a valid international-format number")
+    source=urlsplit(phone["source_url"])
+    if source.scheme not in ("http","https") or not source.netloc: raise ValueError("verified_phone needs a source URL")
+    n=html.escape(phone["display"],quote=True)
+    tel=html.escape(raw,quote=True)
+    return {
+        "header_phone":f'<a class="header-phone" href="tel:{tel}" aria-label="Call {n}">{icon}<span><span class="call-word">Call </span>{n}</span></a>',
+        "footer_phone":f'<a class="footer-phone" href="tel:{tel}">{icon}<span>{n}</span></a>',
+        "call_dialog":"",
+    }
+
 def build(config_path, output):
     cfg=json.loads(config_path.read_text())
     kind=cfg["template"]
@@ -54,6 +82,7 @@ def build(config_path, output):
     values={k:html.escape(v,quote=True) for k,v in cfg.items() if isinstance(v,str)}
     values["verified_proof"]=proof_section(cfg)
     values.update(community_parts(cfg, values))
+    values.update(phone_parts(cfg, values))
     markup=Template((ROOT/"layout.html").read_text()).substitute(values)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(markup,encoding="utf-8")

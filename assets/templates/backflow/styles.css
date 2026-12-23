@@ -394,3 +394,44 @@ dialog::backdrop{backdrop-filter:none}
 .hero-review-widget:active{translate:0 2px}
 .hero-review-widget:focus-visible{outline:3px solid #efc78a;outline-offset:5px}
 @media(max-width:760px){.hero-review-widget{padding:6px;gap:9px;min-height:54px}.hero-review-summary{flex-direction:column;align-items:flex-start;gap:3px;padding:0 4px}.hero-rating-stars{font-size:16px;letter-spacing:1.5px}.hero-rating-text,.hero-rating-text strong{font-size:12px}.hero-review-action{min-height:39px;padding:8px 10px}}
+
+/* Sticky click-to-call navigation (no scroll listener or blur). */
+:root{--hh-sticky-offset:91px}
+.header{position:sticky;top:0;z-index:50;background:#f7f6ef;box-shadow:0 2px 8px #173c3811;border-bottom:1px solid #c4d2c9}
+.header .nav{gap:17px}.header .nav nav{gap:17px}.nav-cta{gap:10px}
+.header-phone{display:inline-flex;align-items:center;gap:7px;justify-content:center;min-height:43px;padding:9px 12px;border:1px solid #bd945b;border-radius:9px;background:#edc38a;color:#183b2e;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 2px 0 #ba915d;cursor:pointer;transition:background-color .18s,translate .18s}
+.header-phone:hover{background:#f6d39f}.header-phone:focus-visible{outline:3px solid #376d56;outline-offset:3px}
+.call-icon{width:19px;height:19px;flex-shrink:0}.footer-phone{display:inline-flex;align-items:center;gap:8px;padding:0;margin:0 0 15px;background:none;color:#f0c48a;font-size:16px;font-weight:750;border:none;cursor:pointer;text-decoration:none}.footer-phone:hover{color:#fff4d5}
+.footer-grid>div>a.footer-phone{display:inline-flex;color:#f0c48a;font-size:16px;font-weight:750}
+#home,section[id]{scroll-margin-top:var(--hh-sticky-offset)}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){.header-phone:hover{translate:0 -1px}.header-phone:active{translate:0 1px}}
+@media(max-width:1250px){
+  :root{--hh-sticky-offset:81px}
+  .header .nav{height:72px;gap:10px}
+  .nav-cta{margin-left:auto;gap:9px}
+  .header .menu{display:flex;flex-direction:column;gap:5px;border:0;background:none;padding:8px;order:3}
+  .menu span{width:22px;height:2px;background:var(--navy)}
+  .header .nav nav{display:flex;visibility:hidden;opacity:0;transform:translateY(-8px);pointer-events:none;position:absolute;top:100%;left:0;right:0;background:#f7f6ef;border-bottom:1px solid var(--line);padding:19px 25px;flex-direction:column;gap:2px;box-shadow:0 8px 15px #10233713;transition:transform .24s ease,opacity .24s ease,visibility .24s}
+  .header .nav nav.open{visibility:visible;opacity:1;transform:translateY(0);pointer-events:auto}
+  .header .nav nav a{padding:12px}
+}
+@media(max-width:760px){
+  :root{--hh-sticky-offset:75px}
+  .header .nav{height:67px;gap:8px}
+  .header .brand small{display:none}
+  .header .brand b{font-size:16px}
+  .header .brand-symbol{width:36px;height:36px}
+  .header .brand{gap:7px}
+  .header-phone{font-size:12px;padding:8px 9px;min-height:43px;gap:6px}
+  .header-phone .call-word{display:none}
+  .nav-cta .header-phone+.btn.small{display:none}
+  .header .menu{padding:7px}
+  .header .nav nav{padding:12px 16px}
+}
+@media(max-width:370px){
+  .header .nav{gap:6px}
+  .header .brand b{font-size:14px}.header .brand-symbol{width:31px;height:31px}
+  .header .brand-symbol svg{width:24px;height:24px}.header .brand{gap:5px}
+  .header-phone{font-size:11px;padding:7px;gap:4px}.header-phone .call-icon{width:16px;height:16px}
+  .header .menu{padding:5px}.menu span{width:20px}
+}
