@@ -73,5 +73,19 @@
   "notes_placeholder": "Tell us about your tank, access or service history",
   "brand_upper": "IRONFIELD",
   "descriptor_upper": "SEPTIC PUMPING & MAINTENANCE",
-  "template": "septic"
+  "template": "septic",
+  "photo1_alt": "Illustrative photograph of a septic pumping truck and vacuum hose",
+  "photo2_alt": "Illustrative photograph of a technician inspecting a septic tank access lid",
+  "photo3_alt": "Illustrative photograph of a technician documenting a septic inspection",
+  "photo4_alt": "Illustrative photograph of two technicians at a septic service truck",
+  "photo4_caption": "A practical plan for access, equipment and service timing.",
+  "quality_intro": "Good septic service begins with understanding your system, then clarifies the work, findings and the next maintenance step.",
+  "quality1_title": "Know the scope first",
+  "quality1_detail": "Discuss the tank location, access, service requirements and expected scope with your provider before scheduling.",
+  "quality2_title": "Understand the condition",
+  "quality2_detail": "Ask about observed findings, maintenance needs and any inspection paperwork that applies to your property.",
+  "quality3_title": "Clear follow-up guidance",
+  "quality3_detail": "Find out which maintenance or repair steps make sense for your system and when to plan another visit.",
+  "verified_credentials": [],
+  "verified_reviews": []
 }

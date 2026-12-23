@@ -3,7 +3,23 @@
 import argparse, html, json, shutil
 from pathlib import Path
 from string import Template
+from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parent
+def proof_section(cfg):
+    def esc(v): return html.escape(str(v), quote=True)
+    def link(url):
+        parsed=urlsplit(url)
+        if parsed.scheme not in ("https","http") or not parsed.netloc:
+            raise ValueError("Verified proof requires an HTTP(S) source URL")
+        return f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">View source ↗</a>'
+    cards=[]
+    for item in cfg.get("verified_credentials",[]):
+        cards.append(f'<article class="verified-card"><h3>{esc(item["label"])}</h3><p>{esc(item["detail"])}</p>{link(item["source_url"])}</article>')
+    for item in cfg.get("verified_reviews",[]):
+        cards.append(f'<article class="verified-card"><blockquote>{esc(item["excerpt"])}</blockquote><p>{esc(item["attribution"])}</p>{link(item["source_url"])}</article>')
+    if not cards: return ""
+    return '<section class="section verified-proof" id="verified-proof"><div class="wrap"><div class="section-head"><div><div class="eyebrow blue">CUSTOMER CONFIDENCE</div><h2>Credentials &amp; customer feedback</h2></div><p>Source-linked information to help you make an informed choice.</p></div><div class="verified-grid">'+''.join(cards)+'</div></div></section>'
+
 def build(config_path, output):
     cfg=json.loads(config_path.read_text())
     kind=cfg["template"]
@@ -11,10 +27,12 @@ def build(config_path, output):
     master=ROOT/kind
     cfg["brand_upper"]=cfg["brand"].upper()
     cfg["descriptor_upper"]=cfg["descriptor"].upper()
-    markup=Template((ROOT/"layout.html").read_text()).substitute({k:html.escape(v,quote=True) for k,v in cfg.items() if isinstance(v,str)})
+    values={k:html.escape(v,quote=True) for k,v in cfg.items() if isinstance(v,str)}
+    values["verified_proof"]=proof_section(cfg)
+    markup=Template((ROOT/"layout.html").read_text()).substitute(values)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(markup,encoding="utf-8")
-    for file in ("styles.css","script.js","assets/hero.webp"):
+    for file in ("styles.css","script.js","assets/hero.webp","assets/service-photos.webp"):
         source=master/file
         target=output.parent/file
         if source.resolve()!=target.resolve() and not target.exists():

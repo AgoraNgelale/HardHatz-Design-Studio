@@ -22,3 +22,9 @@ python3 build.py --config company.json --output previews/company/index.html
 ```
 
 The generator copies missing CSS, script and hero image into the output folder. Replace the hero image with approved company photography as needed. Existing customized CSS, JS and images are preserved. The preview has no tracking, real contact submission or live booking. The demo uses fictional brand data and illustrative images. Add actual contact details, licenses and verified reviews only after checking sources; never use the A-A company identity or testimonials for another business. Connect live forms only after client authorization and integration testing.
+
+## Visual trust and real proof
+
+Each master includes four additional illustrative service photographs in an optimized 2×2 asset at `assets/service-photos.webp`. The three service cards use the first three tiles; the process section uses the fourth. Replace the asset or use independent photo URLs in CSS when adapting to a real contractor. Images are illustrative and not evidence of the company's actual crew or jobs.
+
+The confidence section describes scope, paperwork/results and follow-up. To add a real credential or customer review card, populate `verified_credentials` with objects containing `label`, `detail`, `source_url`; or `verified_reviews` with `excerpt`, `attribution`, `source_url`. The optional proof section renders only when independently verified information is supplied. Never invent testimonials, ratings, license or insurance claims; verify source and permission to reuse the content first.
