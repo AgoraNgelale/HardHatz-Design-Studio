@@ -31,7 +31,7 @@ nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.c
 if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const targets = [...document.querySelectorAll(
-    '.section-head, .service-card, .process-intro, .steps article, .quality-lede, .quality-grid article, .owner-photo, .owner-copy, .reviews-intro, .testimonial, .job-card, .neighborhood-copy, .community-town, .about-panel, .about-copy, .review-feature, .review-themes, .faq-grid>div:first-child, .questions details, .cta-inner'
+    '.section-head, .service-card, .process-intro, .steps article, .quality-lede, .quality-grid article, .owner-photo, .owner-copy, .reviews-intro, .testimonial, .job-card, .neighborhood-copy, .community-town, .about-panel, .about-copy, .review-feature, .review-themes, .faq-grid>div:first-child, .questions details'
   )];
   // Batch all initial geometry reads before changing any classes.
   const upcoming = targets.filter(el => el.getBoundingClientRect().top > window.innerHeight + 18);
