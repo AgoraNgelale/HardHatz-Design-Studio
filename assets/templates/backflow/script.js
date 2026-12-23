@@ -91,3 +91,66 @@ if(closingBand && 'IntersectionObserver' in window){
     preference.addEventListener?.('change',event=>{if(event.matches)showClosingBand(false)});
   }
 }
+
+// Cycle visible trust seals every five seconds, without running a scroll loop.
+// Observe stationary cards, not the growing icons, to avoid edge jitter.
+{
+  const strip=document.querySelector('.community-trust');
+  if(strip && 'IntersectionObserver' in window){
+    const icons=Array.from(strip.querySelectorAll('.trust-badge-icon'));
+    const toggle=strip.querySelector('.trust-motion-toggle');
+    if(icons.length && toggle){
+      const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+      const byCard=new Map(icons.map(icon=>[icon.parentElement,icon]));
+      const visible=new Set();
+      let active=null,cursor=-1,timer=null,period=0,paused=false,pageActive=true;
+      const clearTimer=()=>{if(timer!==null){clearInterval(timer);timer=null}period=0};
+      const stop=()=>{clearTimer();active?.classList.remove('hh-trust-active');active=null};
+      const advance=()=>{
+        for(let i=1;i<=icons.length;i++){
+          const next=(cursor+i)%icons.length;
+          if(!visible.has(icons[next]))continue;
+          if(active!==icons[next]){
+            active?.classList.remove('hh-trust-active');
+            active=icons[next];
+            active.classList.add('hh-trust-active');
+          }
+          cursor=next;
+          return;
+        }
+      };
+      const sync=()=>{
+        toggle.hidden=motion.matches;
+        if(paused || motion.matches || document.hidden || !pageActive || !visible.size){stop();return}
+        if(!active || !visible.has(active)){
+          active?.classList.remove('hh-trust-active');active=null;advance();
+        }
+        const nextPeriod=visible.size>1?5000/visible.size:0;
+        if(nextPeriod!==period){
+          clearTimer();
+          if(nextPeriod){period=nextPeriod;timer=setInterval(advance,nextPeriod)}
+        }
+      };
+      const observer=new IntersectionObserver(entries=>{
+        for(const entry of entries){
+          const icon=byCard.get(entry.target);
+          if(entry.isIntersecting && entry.intersectionRatio>=.6)visible.add(icon);
+          else visible.delete(icon);
+        }
+        sync();
+      },{threshold:[.6]});
+      byCard.forEach((icon,card)=>observer.observe(card));
+      toggle.hidden=motion.matches;
+      toggle.addEventListener('click',()=>{
+        paused=!paused;
+        toggle.dataset.paused=String(paused);
+        const label=paused?'Resume icon highlights':'Pause icon highlights';
+        toggle.setAttribute('aria-label',label);toggle.title=label;sync();
+      });
+      motion.addEventListener?.('change',sync);
+      document.addEventListener('visibilitychange',sync);
+      window.addEventListener('pagehide',()=>{pageActive=false;stop()});
+      window.addEventListener('pageshow',()=>{pageActive=true;sync()});
+    }
+  }
+}

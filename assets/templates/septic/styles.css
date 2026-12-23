@@ -559,3 +559,38 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
   .community-trust .trust-grid>div,.community-trust .trust-rating{padding:10px 0;border:0!important;border-bottom:1px solid #c9d5c7!important;min-height:64px}
   .community-trust .trust-grid>div:last-child{border-bottom:0!important}
 }
+
+/* Quiet, sequential brass highlights. Only one seal is active at a time. */
+.community-trust .proof-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.trust-motion-toggle[hidden]{display:none}
+.trust-motion-toggle{
+  display:grid;place-items:center;width:32px;height:28px;border:1px solid #c3d0c0;
+  border-radius:7px;background:#f2f5ea;color:#496656;padding:0;flex:none;
+}
+.trust-motion-toggle svg{width:15px;height:15px}
+.trust-motion-toggle .trust-motion-play{display:none}
+.trust-motion-toggle[data-paused="true"] .trust-motion-pause{display:none}
+.trust-motion-toggle[data-paused="true"] .trust-motion-play{display:block}
+.trust-motion-toggle:hover{background:#fffdf7;border-color:#a68b59}
+.trust-badge-icon::after{
+  content:"";position:absolute;inset:-4px;border:1.5px solid #b89450;border-radius:50%;
+  box-shadow:0 0 0 3px #c9a76b3d;opacity:0;pointer-events:none;transform:scale(.96);
+}
+@keyframes hh-trust-pop{
+  0%{transform:scale(1)}
+  25%{transform:scale(1.15)}
+  48%{transform:scale(.985)}
+  70%{transform:scale(1.055)}
+  100%{transform:scale(1)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .community-trust .trust-badge-icon.hh-trust-active{animation:hh-trust-pop .86s cubic-bezier(.22,.72,.32,1) both;border-color:#e1c48b}
+  .community-trust .trust-badge-icon::after{transition:opacity .22s ease,transform .26s ease}
+  .community-trust .trust-badge-icon.hh-trust-active::after{opacity:1;transform:scale(1)}
+}
+@media(max-width:760px){.trust-motion-toggle{width:34px;height:30px}.trust-badge-icon::after{inset:-3px}}
+@media(prefers-reduced-motion:reduce),print{
+  .trust-motion-toggle{display:none!important}
+  .community-trust .trust-badge-icon{animation:none!important;transform:none!important}
+  .trust-badge-icon::after{opacity:0!important}
+}
