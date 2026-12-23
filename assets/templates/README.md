@@ -32,3 +32,13 @@ The confidence section describes scope, paperwork/results and follow-up. To add 
 ## Community demo content
 
 The master profiles intentionally include **fictional, clearly labeled** owner stories, ratings, reviews, credentials, service areas, community involvement and sample projects. These render only for their matching fictional master brand with `community_mode: "demo"`. The builder rejects renamed companies in demo mode. For a real prospect set `community_mode: "none"`, remove fictional fields and replace with verified client facts, real photo permission, and source-linked reviews/credentials. The default generic trust and about sections are then restored. Never pass these fictional examples off as real business evidence. The modular community layouts are available in `community.html` and `community-badges.html` for adapting with verified data. Image `assets/community.webp` is illustrative, not proof of real customers or work.
+
+
+## Button hierarchy and interaction design
+
+- Reserve strongest visual weight for the service request and phone actions. Secondary actions have clear affordances without competing with the main booking button.
+- Use specific action labels that match what happens next. A request is not a confirmed appointment. The demo form previews a request only; replace with an authorized live flow when launching.
+- Reassurance underneath the main CTA addresses friction without fabricated urgency, guaranteed response times, or claims about pricing. If a live flow ever introduces payment to request, update this microcopy.
+- Use strong contrast, touch-friendly targets, keyboard focus indicators, and quick, restrained press/hover feedback. Reduced-motion preferences are respected. These are design hypotheses, not measured conversion lifts; compare actual qualified requests per visit when enough traffic is available.
+
+Design references: [Baymard button design research](https://baymard.com/blog/button-design), [NN/g button states](https://www.nngroup.com/articles/button-states-communicate-interaction/), [NN/g homepage principles](https://www.nngroup.com/articles/homepage-design-principles/), [WCAG 2.2 target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum).
