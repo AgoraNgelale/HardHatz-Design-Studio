@@ -41,3 +41,7 @@ The audit discovers logo candidate URLs, logo pixel palettes (Pillow is optional
 Review the source logo or actual theme before adding a profile's optional `brand_palette` object:
 `{"primary":"#123456","secondary":"#DFA43C","source_url":"https://example.com/","evidence":"logo","reviewed":true}`.
 Secondary is optional; the original gold stays when only one brand color is reliable. The generator maps the original template colors to the reviewed hues while maintaining approximate relative luminance, preserving the layout, motion and visual hierarchy. Shared brand styles are rebuilt from the masters when a branded batch is generated. For uncertain palettes, omit the field; the original master is retained. No company logo is copied or hotlinked to the public proposal until permission is verified.
+
+## Logo extraction and learning
+
+See [Logo Lab](LOGO-LAB.md) for private original-asset extraction, OCR, optional vision model scoring, reviewed labels, trainable candidate ranking, and held-out validation.

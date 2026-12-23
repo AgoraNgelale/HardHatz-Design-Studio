@@ -186,6 +186,16 @@ def audit(profile):
         if ctype not in ("text/html","application/xhtml+xml"):raise ValueError("Homepage is not HTML")
         page=Page();decoded=data.decode("utf-8","replace");page.feed(decoded);out["site_theme"]=wix_theme(decoded)
         out["website"]=base;out["logo_candidates"]=candidates(page,base,profile["brand"])
+        # Keep a few additional public site images as unlabelled hard-negative candidates.
+        known={c["url"] for c in out["logo_candidates"]};negatives=[]
+        for d,head in page.images[:12]:
+            desc=" ".join(str(d.get(k,"")) for k in ("alt","title","class","id")).lower()
+            if re.search(r"avatar|portrait|gravatar|profile|social|facebook|instagram",desc):continue
+            url=clean_url(base,d.get("data-src") or d.get("data-image") or d.get("src"))
+            if not url or url in known or re.search(r"avatar|gravatar|tracking|pixel",url,re.I):continue
+            known.add(url);negatives.append({"url":url,"score":10 if head else 0,"evidence":"Additional website image; label manually"})
+            if len(negatives)==3:break
+        out["training_candidates"]=negatives
         out["favicon_candidates"]=[clean_url(base,u) for u in page.icons[:3] if clean_url(base,u)]
         scores=collections.Counter()
         def score(text,weight):
