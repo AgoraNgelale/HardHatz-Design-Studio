@@ -26,17 +26,39 @@ nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.c
 
 // Navigation remains instant; reveal motion does not alter scrolling.
 
-// Content is always visible. One shared observer triggers a short entrance only once.
+// A single observer prepares only content that starts below the viewport.
+// There is no per-scroll JS, forced layout during scrolling, or looping animation.
 if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const revealTargets = document.querySelectorAll(
-    '.section-head, .service-card, .steps article, .quality-grid article, .owner-photo, .owner-copy, .testimonial, .job-card, .neighborhood-grid'
-  );
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const targets = [...document.querySelectorAll(
+    '.section-head, .service-card, .process-intro, .steps article, .quality-lede, .quality-grid article, .owner-photo, .owner-copy, .reviews-intro, .testimonial, .job-card, .neighborhood-copy, .community-town, .about-panel, .about-copy, .review-feature, .review-themes, .faq-grid>div:first-child, .questions details, .cta-inner'
+  )];
+  // Batch all initial geometry reads before changing any classes.
+  const upcoming = targets.filter(el => el.getBoundingClientRect().top > window.innerHeight + 18);
+  const reveal = (el, animate = true) => {
+    el.classList.remove('hh-pending');
+    if (animate && !motionPreference.matches) el.classList.add('hh-reveal');
+    observer.unobserve(el);
+  };
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('hh-reveal');
-      observer.unobserve(entry.target);
+      if (entry.isIntersecting) reveal(entry.target);
     }
-  }, {threshold: 0.14});
-  revealTargets.forEach(el => observer.observe(el));
+  }, {rootMargin: '0px 0px 18px 0px', threshold: 0});
+  upcoming.forEach(el => {
+    observer.observe(el);
+    el.classList.add('hh-pending');
+  });
+  // Keyboard focus must never land on temporarily transparent content.
+  document.addEventListener('focusin', event => {
+    const pending = event.target.closest?.('.hh-pending');
+    if (pending) reveal(pending, false);
+  });
+  // Clear pending content if the user enables reduced motion while viewing.
+  motionPreference.addEventListener?.('change', event => {
+    if (event.matches) {
+      document.querySelectorAll('.hh-pending').forEach(el => reveal(el, false));
+      observer.disconnect();
+    }
+  });
 }

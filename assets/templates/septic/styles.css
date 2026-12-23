@@ -295,3 +295,25 @@ dialog::backdrop{backdrop-filter:none}
   .photo-tag{transition:translate .22s cubic-bezier(.22,.72,.32,1)}
   .photo-tag:hover{translate:0 -2px}
 }
+
+/* Scroll reveals: prepare below the viewport, then ease out on entry. */
+@keyframes hh-scroll-reveal{
+  from{opacity:.08;transform:translate3d(0,var(--hh-distance,28px),0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .hh-pending{opacity:.08;transform:translate3d(0,var(--hh-distance,28px),0)}
+  .hh-reveal{animation:hh-scroll-reveal .68s cubic-bezier(.22,.8,.25,1) backwards}
+  .hh-pending:focus-within{opacity:1;transform:none}
+}
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){
+  .service-card:nth-child(2).hh-reveal,.testimonial:nth-child(2).hh-reveal,.quality-grid article:nth-child(2).hh-reveal,.job-card:nth-child(2).hh-reveal{animation-delay:55ms}
+  .service-card:nth-child(3).hh-reveal,.testimonial:nth-child(3).hh-reveal,.quality-grid article:nth-child(3).hh-reveal{animation-delay:100ms}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+  .hh-pending,.hh-reveal{--hh-distance:24px}
+  .hh-reveal{animation-duration:.6s;animation-delay:0ms;animation-timing-function:cubic-bezier(.2,.78,.22,1)}
+}
+@media(prefers-reduced-motion:reduce), print{
+  .hh-pending,.hh-reveal{opacity:1!important;transform:none!important;animation:none!important}
+}
