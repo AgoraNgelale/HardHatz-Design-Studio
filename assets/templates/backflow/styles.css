@@ -511,3 +511,20 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
 @keyframes hh-loader-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes hh-loader-dismiss{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce),print{.site-loader[hidden]{display:none!important}}
+
+/* Compact local proof beneath the loader wordmark. The same verified/demo
+   data rules as the hero review widget apply to this optional module. */
+.site-loader-proof{display:grid;justify-items:center;gap:5px;margin-top:5px;text-align:center}
+.site-loader-trust{font-size:clamp(14px,3.5vw,16px);font-weight:700;line-height:1.25;color:#f5ecd8}
+.site-loader-stars{font-size:21px;letter-spacing:4px;line-height:1.25;color:#f2c382;padding-left:4px}
+.site-loader-rating{font-size:12px;line-height:1.25;color:#c8d9c9;font-weight:550}
+.site-loader-rating strong{color:#fff8e6;font-weight:800}
+.site-loader-proof+.site-loader-progress{margin-top:5px}
+@media(max-height:450px){
+  .site-loader-inner{gap:9px}
+  .site-loader .brand-symbol{width:68px;height:68px;border-radius:17px}
+  .site-loader .brand-symbol svg{width:44px;height:44px}
+  .site-loader-descriptor{margin-top:-3px}
+  .site-loader-proof{gap:3px;margin-top:0}
+  .site-loader-proof+.site-loader-progress{margin-top:0}
+}

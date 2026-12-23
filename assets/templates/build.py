@@ -31,6 +31,7 @@ def community_parts(cfg, values):
             "footer_note":"HardHatz Web Design · Fictional business details &amp; reviews · Illustrative photos",
             "hero_area":"SERVING "+values["town1"].upper()+" &amp; NEARBY COMMUNITIES",
             "review_nav":'<a href="#reviews">Reviews</a>',
+            "loader_proof":f'<div class="site-loader-proof"><span class="site-loader-trust">Trusted by {values["town1"]} neighbors</span><span class="site-loader-stars">★★★★★</span><span class="site-loader-rating"><strong>{values["rating"]} / 5</strong> · {values["review_count"]} sample reviews</span></div>',
             "hero_review":f'<a class="hero-review-widget" href="#reviews" aria-label="Read sample customer reviews: {values["rating"]} out of 5, {values["review_count"]} sample reviews"><span class="hero-review-summary"><span class="hero-rating-stars" aria-hidden="true">★★★★★</span><span class="hero-rating-text"><strong>{values["rating"]}</strong> <span>· {values["review_count"]} sample reviews</span></span></span><span class="hero-review-action">Read reviews <span class="hero-review-arrow" aria-hidden="true">↓</span></span></a>',
             "trust_section":Template((ROOT/"community-badges.html").read_text()).substitute(values),
             "community_sections":Template((ROOT/"community.html").read_text()).substitute(values),
@@ -38,6 +39,7 @@ def community_parts(cfg, values):
     return {
         "footer_note":"Independent redesign concept · HardHatz Web Design",
         "hero_area":values["area_upper"],
+        "loader_proof":"",
         "review_nav":'<a href="#verified-proof">Reviews</a>' if cfg.get("verified_reviews") else "",
         "hero_review":'<a class="hero-review-widget" href="#verified-proof"><span class="hero-review-summary"><span class="hero-rating-stars" aria-hidden="true">✓</span><span class="hero-rating-text"><strong>Customer reviews</strong></span></span><span class="hero-review-action">Read reviews <span class="hero-review-arrow" aria-hidden="true">↓</span></span></a>' if cfg.get("verified_reviews") else "",
         "trust_section":Template((ROOT/"trust-default.html").read_text()).substitute(values),
