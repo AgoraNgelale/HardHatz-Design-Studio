@@ -76,7 +76,13 @@ def render(p):
         s=p["services"][i-1] if i<=len(p["services"]) else {"name":"Unused service","description":"Not shown","photo_slot":1}
         cfg[f"service{i}"]=s["name"];cfg[f"service{i}_description"]=s["description"];cfg[f"service{i}_cta"]="Request service"
         cfg[f"photo{i}_alt"]="Illustrative industry photograph, not actual company work"
-    details=[("Service area",p["area_short"]),("Services",p["services"][0]["name"]),("Local contact","View official details"),("Service questions","Ask about availability")]
+    facts=p.get("facts",[])
+    details=[
+        (facts[0]["label"],facts[0]["detail"]) if facts else ("Company details","See official website"),
+        ("Services",p["services"][0]["name"]),
+        (facts[1]["label"],facts[1]["detail"]) if len(facts)>1 else ("Service questions","Ask about availability"),
+        ("Service area",p["area_short"])
+    ]
     for i,(title,detail) in enumerate(details,1): cfg[f"trust{i}_title"]=title;cfg[f"trust{i}_detail"]=detail
     if kind=="backflow":
         cfg.update(prep2_title="Ask who sends the report",prep2_detail="Your water provider may have its own rules. Ask who will send the test results.",
@@ -85,6 +91,8 @@ def render(p):
         cfg.update(prep1_title="Know your service history",prep1_detail="If you know the last service date, have it handy.",prep2_title="Share access details",prep2_detail="Let the provider know where the tank is and if access is limited.")
     values={k:ESC(v) for k,v in cfg.items() if isinstance(v,str)}
     values.update(master.community_parts(cfg,values))
+    # Reuse the master's dimensional seals and existing sequential animation without fictional proof.
+    values["trust_section"]=Template((Path(__file__).parent/"trust-seals.html").read_text()).substitute(values)
     official=ESC(p["website"])
     values["footer_note"]=f'Independent design concept by HardHatz Web Design · Not the official site · Illustrative photos · <a href="{official}" rel="noopener noreferrer">Official website ↗</a>'
     facts=p.get("facts",[])
