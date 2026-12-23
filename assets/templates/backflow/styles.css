@@ -713,3 +713,35 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
 @media(prefers-reduced-motion:reduce){
   .btn,.text-btn,.header-phone,.footer-phone,.close,.hero-review-widget,.trust-motion-toggle{translate:none!important;transform:none!important;transition:none!important}
 }
+
+/* A short, restrained call-button pulse every four seconds. The ripple
+   uses transform/opacity; the sticky header and its neighbors never reflow. */
+.header-phone{position:relative}
+.header-phone::after{
+  content:"";position:absolute;inset:-1px;border:2px solid #c3934e;
+  border-radius:inherit;pointer-events:none;opacity:0;
+}
+@keyframes hh-phone-lift{
+  0%,22%,100%{transform:translateY(0) scale(1)}
+  8%{transform:translateY(-2px) scale(1.025)}
+}
+@keyframes hh-phone-ripple{
+  0%{opacity:0;transform:scale(1)}
+  5%{opacity:.7;transform:scale(1.01)}
+  23%,100%{opacity:0;transform:scale(1.065,1.15)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .header-phone{animation:hh-phone-lift 4s cubic-bezier(.22,.72,.32,1) 4s infinite}
+  .header-phone::after{animation:hh-phone-ripple 4s ease-out 4s infinite}
+  .header-phone:focus-visible,.header-phone:active,
+  .header-phone:focus-visible::after,.header-phone:active::after,
+  body:has(dialog[open]) .header-phone,body:has(dialog[open]) .header-phone::after,
+  body:has(.trust-motion-toggle[data-paused="true"]) .header-phone,
+  body:has(.trust-motion-toggle[data-paused="true"]) .header-phone::after{animation:none}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  .header-phone:hover,.header-phone:hover::after{animation:none}
+}
+@media(prefers-reduced-motion:reduce),print{
+  .header-phone,.header-phone::after{animation:none!important}
+}

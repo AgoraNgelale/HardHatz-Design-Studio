@@ -147,7 +147,7 @@ if(closingBand && 'IntersectionObserver' in window){
       toggle.addEventListener('click',()=>{
         paused=!paused;
         toggle.dataset.paused=String(paused);
-        const label=paused?'Resume icon highlights':'Pause icon highlights';
+        const label=paused?'Resume animated highlights':'Pause animated highlights';
         toggle.setAttribute('aria-label',label);toggle.title=label;sync();
       });
       motion.addEventListener?.('change',sync);
