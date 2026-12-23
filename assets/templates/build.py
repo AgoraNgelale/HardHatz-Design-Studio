@@ -28,14 +28,14 @@ def community_parts(cfg, values):
         if cfg["brand"]!=demo_brands.get(cfg["template"]):
             raise ValueError("Fictional trust facts are for the master demo only. Set community_mode to none before adapting a real company.")
         return {
-            "disclosure":"Fictional brand, business facts &amp; reviews · Illustrative photography · Demo only",
+            "disclosure":"Fictional business details &amp; reviews · Illustrative photos",
             "hero_area":"SERVING "+values["town1"].upper()+" &amp; NEARBY COMMUNITIES",
             "review_nav":'<a href="#reviews">Reviews</a>',
             "trust_section":Template((ROOT/"community-badges.html").read_text()).substitute(values),
             "community_sections":Template((ROOT/"community.html").read_text()).substitute(values),
         }
     return {
-        "disclosure":"Illustrative photography · Demo only",
+        "disclosure":"Illustrative photos",
         "hero_area":values["area_upper"],
         "review_nav":'<a href="#verified-proof">Reviews</a>' if cfg.get("verified_reviews") else "",
         "trust_section":Template((ROOT/"trust-default.html").read_text()).substitute(values),
