@@ -31,6 +31,7 @@ def community_parts(cfg, values):
             "disclosure":"Fictional business details &amp; reviews · Illustrative photos",
             "hero_area":"SERVING "+values["town1"].upper()+" &amp; NEARBY COMMUNITIES",
             "review_nav":'<a href="#reviews">Reviews</a>',
+            "hero_review":f'<a class="hero-review-widget" href="#reviews" aria-label="Read sample customer reviews: {values["rating"]} out of 5, {values["review_count"]} sample reviews"><span class="hero-rating-stars" aria-hidden="true">★★★★★</span><span class="hero-rating-text"><strong>{values["rating"]}</strong> <span>· {values["review_count"]} sample reviews</span></span><span class="hero-review-arrow" aria-hidden="true">↓</span></a>',
             "trust_section":Template((ROOT/"community-badges.html").read_text()).substitute(values),
             "community_sections":Template((ROOT/"community.html").read_text()).substitute(values),
         }
@@ -38,6 +39,7 @@ def community_parts(cfg, values):
         "disclosure":"Illustrative photos",
         "hero_area":values["area_upper"],
         "review_nav":'<a href="#verified-proof">Reviews</a>' if cfg.get("verified_reviews") else "",
+        "hero_review":'<a class="hero-review-widget" href="#verified-proof"><span class="hero-rating-stars" aria-hidden="true">✓</span><span class="hero-rating-text"><strong>Customer reviews</strong></span><span class="hero-review-arrow" aria-hidden="true">↓</span></a>' if cfg.get("verified_reviews") else "",
         "trust_section":Template((ROOT/"trust-default.html").read_text()).substitute(values),
         "community_sections":Template((ROOT/"about-default.html").read_text()).substitute(values),
     }
