@@ -317,3 +317,51 @@ dialog::backdrop{backdrop-filter:none}
 @media(prefers-reduced-motion:reduce), print{
   .hh-pending,.hh-reveal{opacity:1!important;transform:none!important;animation:none!important}
 }
+
+/* Dimensional cards. Static elevation and solid lower edges give depth even on touchscreens. */
+.service-grid{gap:22px}
+.service-card{
+  --service-surface:linear-gradient(160deg,#fffef9 30%,#f6f4e9 100%);
+  --service-shadow:0 4px 0 #c5d0c0,0 17px 28px -15px #173e3480,0 3px 10px #173e3418;
+  background:var(--service-surface);border:1px solid #becdbf;border-bottom:3px solid #c3d0bf;
+  box-shadow:var(--service-shadow);border-radius:18px;
+}
+.service-card.featured{
+  --service-surface:linear-gradient(145deg,#29584b 0%,#1b463a 55%,#153b30 100%);
+  --service-shadow:0 4px 0 #10392e,0 18px 28px -14px #133d3278,0 4px 12px #173e3424;
+  background:var(--service-surface);border:1px solid #2f6151;border-bottom:3px solid #13382e;
+  box-shadow:var(--service-shadow);
+}
+.service-card::before{display:none}
+.service-card:hover,.service-card:not(.featured):hover,.service-card.featured:hover{
+  background:var(--service-surface);box-shadow:var(--service-shadow);
+}
+.service-photo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 70%,#132e2340);border-radius:16px 16px 0 0}
+.service-photo .photo-label{z-index:1;box-shadow:0 2px 5px #132e2366}
+.service-card .service-icon{z-index:2;box-shadow:0 5px 0 #b8c9b7,0 10px 14px -7px #18392e70,inset 0 1px 0 #ffffff80;border-color:#fffdf7}
+.service-card.featured .service-icon{box-shadow:0 4px 0 #553c25,0 8px 14px -6px #0d2e24a0,inset 0 1px 0 #fff4d48c}
+.testimonial,.job-card,.steps article,.steps article:first-child,.steps article:last-child{
+  --card-shadow:0 3px 0 #cbd8c7,0 12px 24px -17px #173e3466,0 3px 9px #163b2a11;
+  background:linear-gradient(150deg,#fffdf7,#faf9ef);border:1px solid #c2d0c0;border-bottom:2px solid #c5d2c1;
+  box-shadow:var(--card-shadow)
+}
+.testimonial:hover,.job-card:hover,.steps article:hover{box-shadow:var(--card-shadow)}
+.steps article>span,.review-avatar{box-shadow:inset 0 1px 0 #ffffffc0,0 2px 6px #254b371c;border:1px solid #c7d8c5}
+.quality-grid article{background:linear-gradient(143deg,#ffffff15,#ffffff07);border-top-color:#b9d3bd66;border-bottom:3px solid #142f28;box-shadow:inset 0 1px 0 #ffffff14,0 11px 22px -11px #071f1a99}
+.quality-icon{box-shadow:0 3px 0 #171d1745,inset 0 1px 0 #f3d3a43d}
+.rating-summary,.about-panel,.review-feature,.review-theme,.owner-photo,.community-town,.process-photo{box-shadow:0 3px 0 #c8d3c6,0 15px 26px -19px #183b2c72}
+.about-panel,.review-feature{box-shadow:0 3px 0 #18382d,0 15px 26px -19px #183b2c72}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  /* Animate the card position only, never its shadow or background gradient. */
+  .service-card,.testimonial,.job-card,.steps article,.quality-grid article{transition:translate .24s cubic-bezier(.22,.75,.28,1),border-color .2s}
+  .service-card:hover{translate:0 -6px;border-color:#8ba793}
+  .service-card.featured:hover{border-color:#628f76;border-bottom-color:#13382e}
+  .testimonial:hover,.job-card:hover{translate:0 -4px}
+  .steps article:hover,.quality-grid article:hover{translate:0 -3px}
+}
+@media(max-width:760px){
+  .service-grid{gap:23px}
+  .service-card{--service-shadow:0 4px 0 #c5d0c0,0 10px 20px -12px #173e3466}
+  .service-card.featured{--service-shadow:0 4px 0 #10392e,0 10px 20px -12px #133d3278}
+  .testimonial,.job-card,.steps article{--card-shadow:0 3px 0 #cbd8c7,0 9px 18px -13px #173e3466}
+}
