@@ -28,7 +28,7 @@ def community_parts(cfg, values):
         if cfg["brand"]!=demo_brands.get(cfg["template"]):
             raise ValueError("Fictional trust facts are for the master demo only. Set community_mode to none before adapting a real company.")
         return {
-            "disclosure":"Fictional business details &amp; reviews · Illustrative photos",
+            "footer_note":"HardHatz Web Design · Fictional business details &amp; reviews · Illustrative photos",
             "hero_area":"SERVING "+values["town1"].upper()+" &amp; NEARBY COMMUNITIES",
             "review_nav":'<a href="#reviews">Reviews</a>',
             "hero_review":f'<a class="hero-review-widget" href="#reviews" aria-label="Read sample customer reviews: {values["rating"]} out of 5, {values["review_count"]} sample reviews"><span class="hero-review-summary"><span class="hero-rating-stars" aria-hidden="true">★★★★★</span><span class="hero-rating-text"><strong>{values["rating"]}</strong> <span>· {values["review_count"]} sample reviews</span></span></span><span class="hero-review-action">Read reviews <span class="hero-review-arrow" aria-hidden="true">↓</span></span></a>',
@@ -36,7 +36,7 @@ def community_parts(cfg, values):
             "community_sections":Template((ROOT/"community.html").read_text()).substitute(values),
         }
     return {
-        "disclosure":"Illustrative photos",
+        "footer_note":"Independent redesign concept · HardHatz Web Design",
         "hero_area":values["area_upper"],
         "review_nav":'<a href="#verified-proof">Reviews</a>' if cfg.get("verified_reviews") else "",
         "hero_review":'<a class="hero-review-widget" href="#verified-proof"><span class="hero-review-summary"><span class="hero-rating-stars" aria-hidden="true">✓</span><span class="hero-rating-text"><strong>Customer reviews</strong></span></span><span class="hero-review-action">Read reviews <span class="hero-review-arrow" aria-hidden="true">↓</span></span></a>' if cfg.get("verified_reviews") else "",
