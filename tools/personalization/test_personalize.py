@@ -1,0 +1,50 @@
+import copy, json, tempfile, unittest
+from pathlib import Path
+from html.parser import HTMLParser
+import personalize as p
+
+PROFILES=json.loads((Path(__file__).parent/"example-input.json").read_text())
+
+class Check(HTMLParser):
+    def __init__(self): super().__init__(); self.cards=0;self.links=[];self.scripts=[];self.forms=[]
+    def handle_starttag(self, tag, attrs):
+        a=dict(attrs)
+        if tag=="article" and "service-card" in a.get("class","").split():self.cards+=1
+        if tag=="a":self.links.append(a.get("href",""))
+        if tag=="script":self.scripts.append(a.get("src",""))
+        if tag=="form":self.forms.append(a)
+
+class TestPipeline(unittest.TestCase):
+    def test_all_pilot_pages(self):
+        for profile in PROFILES:
+            with self.subTest(profile=profile["brand"]):
+                markup=p.render(profile); h=Check();h.feed(markup)
+                self.assertEqual(h.cards,len(profile["services"]))
+                self.assertIn(p.ESC(profile["brand"]),markup)
+                self.assertIn("noindex,nofollow",markup)
+                self.assertIn("Not the official site",markup)
+                self.assertIn("connect-src 'none'",markup)
+                self.assertFalse(any(v.startswith("tel:") for v in h.links))
+                self.assertTrue(all(f.get("method")=="dialog" for f in h.forms))
+                self.assertTrue(all(x.startswith("../../templates/") for x in h.scripts))
+    def test_rejects_unsafe(self):
+        for key,val in [("preview_id","../../escape"),("website","javascript:alert(1)"),("services",[]),("reviews",[{}])]:
+            x=copy.deepcopy(PROFILES[0]);x[key]=val
+            with self.assertRaises(ValueError):p.render(x)
+    def test_escape(self):
+        x=copy.deepcopy(PROFILES[0]);x["brand"]='<script>alert(1)</script>'
+        self.assertIn("&lt;script&gt;",p.render(x))
+    def test_bulk(self):
+        rows=[]
+        for i in range(250):
+            x=copy.deepcopy(PROFILES[i%len(PROFILES)]);x["preview_id"]=f"test-row-{i:04}";x["prospect_id"]=f"HH-{i+9000:04}";rows.append(x)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);batch=root/"batch.json";batch.write_text(json.dumps(rows));p.run(batch,root/"output",root/"report.csv")
+            self.assertEqual(len(list((root/"output").glob("*/index.html"))),250)
+    def test_duplicate_rejected_without_partial_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);batch=root/"batch.json";batch.write_text(json.dumps([PROFILES[0],PROFILES[0]]))
+            with self.assertRaises(ValueError):p.run(batch,root/"output",root/"report.csv")
+            self.assertFalse((root/"output").exists())
+
+if __name__=="__main__":unittest.main()

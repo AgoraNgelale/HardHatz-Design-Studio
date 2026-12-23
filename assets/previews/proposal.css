@@ -1,0 +1,26 @@
+/* Independent proposals inherit the approved master styles. */
+.hh-concept-note{background:#193a30;color:#fdf6e9;font-size:10px;font-weight:600;padding:6px 15px;display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.4;text-align:center}
+.hh-concept-note a{color:#f7d39d;text-decoration:underline;white-space:nowrap}
+.hh-prospect .brand{min-width:0;max-width:280px;flex-shrink:1}
+.hh-prospect .brand>span:last-child{min-width:0}
+.hh-prospect .brand b{white-space:normal;overflow-wrap:anywhere;line-height:1.12;font-size:clamp(13px,1.25vw,18px)}
+.hh-prospect .brand small{white-space:normal;font-size:8px}
+.hh-prospect .brand-symbol{flex-shrink:0}
+.hh-initials{font-weight:850;letter-spacing:-.04em;font-size:17px;color:#f6d5a0}
+.hh-prospect .hero-visual .photo-tag{pointer-events:none}
+.hh-prospect .about-panel a,.hh-prospect .about-copy a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.hh-prospect .about-panel a{color:inherit}
+.hh-prospect .service-grid.hh-count-1{grid-template-columns:minmax(0,650px)}
+.hh-prospect .service-grid.hh-count-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hh-prospect .footer-bottom a{color:inherit}
+@media(min-width:1251px){.hh-prospect .header .nav{gap:12px}.hh-prospect .header .nav nav{gap:12px}.hh-prospect .brand{max-width:245px}}
+@media(max-width:760px){
+  .hh-concept-note{font-size:9px;gap:6px;padding:5px 7px}
+  .hh-prospect .header .brand{flex:1 1 auto;max-width:180px}
+  .hh-prospect .header .brand b{font-size:12px}
+  .hh-prospect .header .brand-symbol{width:33px;height:33px}
+  .hh-prospect .nav-cta{flex-shrink:0}
+  .hh-prospect .service-grid.hh-count-2{grid-template-columns:1fr}
+  .hh-prospect section[id]{scroll-margin-top:112px}
+}
+@media(max-width:360px){.hh-prospect .header .brand b{font-size:11px}.hh-prospect .header .brand-symbol{width:27px;height:27px}.hh-prospect .header .nav{gap:5px}}

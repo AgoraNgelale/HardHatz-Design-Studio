@@ -1,0 +1,33 @@
+# HardHatz proposal factory
+
+Generates individual, non-live prospect site concepts from the approved Backflow and Septic masters. No additional repository or subscription is required for each preview. A single commit on main deploys the entire batch with GitHub Pages.
+
+## Production workflow
+
+1. Qualify businesses with an outdated, incomplete, or difficult-to-use website; use the acquisition queue's stable HH prospect ID.
+2. Verify company identity, actual services, location and public business telephone against the official site or authority. Read the source, don't treat an email domain or a registry listing as a complete business profile.
+3. Make a JSON array of profiles following the input example (one to three services, each with a source; source-linked business facts, a unique preview ID, and research date).
+4. Run `python tools/personalization/personalize.py batch.json --report /tmp/preview-report.csv`. Output: `assets/previews/<preview_id>/index.html` and a private CSV with links joined by prospect ID.
+5. Inspect the generated pages (including mobile, contact preview and brand spelling). Commit approved individual previews and `proposal.css` to main. Pages publishes the directories with shared master CSS, JS and photos.
+6. Match the report to the private prospect queue, verify contact eligibility and address, and separately approve outreach. No emails are sent by this generator.
+
+A profile is a **reviewed content input**, not an automated crawler. The generator checks formatting, presence of sources, duplicated IDs, escaped content and absence of demo facts. It cannot determine whether a website's claims are accurate, current or licensed. The research/approval step remains required.
+
+## Design and data guardrails
+
+- Masters are unchanged; shared assets are loaded from the two master directories. Each preview uses the company's real name, sourced local copy, real service list (1–3 actual services), monogram and phone if verified. Service photos are industry illustrations, not the company's actual work.
+- No invented reviews, ratings, promises, staff, credentials, client projects or copied logo. A company-supplied logo or real photography can be added after the necessary permissions; do not hotlink or scrape protected content.
+- Small persistent independent-concept label and official site link, noindex/nofollow, no navigation pretending to be official. Draft forms are local-only, phone clicks open a preview dialog; CSP blocks outbound form submission and network requests.
+- Don't commit emails, personal data, private prospect queues, or commercial footer addresses. Keep reviewed input batches and reports private. No public index of the previews; Pages URLs are nonetheless public, not access-controlled.
+- Don't publish a proposal as the real business site without its approval. Confirm copy, brand assets, credentials, service promises and contact integrations during onboarding.
+- The generator accepts a batch of any reasonable size. It validates all records first (a bad record stops the entire batch); failure does not generate a partial batch. Use 250 verified rows weekly as the acquisition production goal, not a guarantee of replies.
+
+## Tests
+
+`cd tools/personalization && python -m unittest -v test_personalize.py`
+
+Tests cover actual service card count, safe form, no live call, URL escaping, source/ID validation, duplicate rejection and a 250-record synthetic batch. Source accuracy and device layout still need human review.
+
+## Client launch
+
+Keep the proposal static. For signed clients, connect domain and approved GoHighLevel forms / contact routing, then test lead intake, pipeline, missed-call handling, reminders and any enabled workflows. Do not turn on outreach or lead delivery from these draft pages. GHL's snapshots and custom values can speed repeatable onboarding without provisioning a sub-account for each cold prospect.

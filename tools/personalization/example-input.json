@@ -1,0 +1,103 @@
+[
+  {
+    "prospect_id": "HH-8000",
+    "preview_id": "sample-prospect-0",
+    "template": "backflow",
+    "brand": "Example Service Company 1",
+    "descriptor": "Backflow testing & reports",
+    "area": "Example County",
+    "area_short": "Example County",
+    "website": "https://example.com/",
+    "headline": "Service help.",
+    "accent_headline": "Made simple.",
+    "description": "Request an example service.",
+    "about": "Sample input for testing only.",
+    "about_source": "https://example.com/",
+    "area_source": "https://example.com/",
+    "checked_on": "2026-12-23",
+    "services": [
+      {
+        "name": "Home backflow tests",
+        "description": "Get your home's backflow device tested when your notice arrives.",
+        "source": "https://example.com/",
+        "photo_slot": 1
+      },
+      {
+        "name": "Commercial backflow tests",
+        "description": "Arrange testing for backflow devices at your place of business.",
+        "source": "https://example.com/",
+        "photo_slot": 1
+      },
+      {
+        "name": "Irrigation & fire systems",
+        "description": "Testing for backflow devices on sprinkler and fire systems.",
+        "source": "https://example.com/",
+        "photo_slot": 1
+      }
+    ],
+    "facts": [],
+    "phone": {
+      "tel": "+12025550133",
+      "display": "(202) 555-0133",
+      "source_url": "https://example.com/"
+    }
+  },
+  {
+    "prospect_id": "HH-8001",
+    "preview_id": "sample-prospect-1",
+    "template": "backflow",
+    "brand": "Example Service Company 2",
+    "descriptor": "Local backflow testing",
+    "area": "Example County",
+    "area_short": "Example County",
+    "website": "https://example.com/",
+    "headline": "Service help.",
+    "accent_headline": "Made simple.",
+    "description": "Request an example service.",
+    "about": "Sample input for testing only.",
+    "about_source": "https://example.com/",
+    "area_source": "https://example.com/",
+    "checked_on": "2026-12-23",
+    "services": [
+      {
+        "name": "Backflow testing",
+        "description": "Get your backflow device checked. Ask about test timing and reporting.",
+        "source": "https://example.com/",
+        "photo_slot": 1
+      }
+    ],
+    "facts": []
+  },
+  {
+    "prospect_id": "HH-8002",
+    "preview_id": "sample-prospect-2",
+    "template": "septic",
+    "brand": "Example Service Company 3",
+    "descriptor": "Septic & grease trap pumping",
+    "area": "Example County",
+    "area_short": "Example County",
+    "website": "https://example.com/",
+    "headline": "Service help.",
+    "accent_headline": "Made simple.",
+    "description": "Request an example service.",
+    "about": "Sample input for testing only.",
+    "about_source": "https://example.com/",
+    "area_source": "https://example.com/",
+    "checked_on": "2026-12-23",
+    "services": [
+      {
+        "name": "Septic tank pumping",
+        "description": "Have your septic tank pumped and ask about future care.",
+        "source": "https://example.com/",
+        "photo_slot": 1
+      },
+      {
+        "name": "Grease trap pumping",
+        "description": "Get grease and waste removed from your trap.",
+        "source": "https://example.com/",
+        "photo_slot": 1
+      }
+    ],
+    "facts": []
+  }
+]
