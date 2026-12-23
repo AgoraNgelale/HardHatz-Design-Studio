@@ -57,3 +57,28 @@ python tools/personalization/benchmark_logo.py reviewed-training-data.json --mod
 ```
 
 A future iteration should focus on recovering actual assets from allowed modern site builders, SVG/text logos, and hard-negative cases. Do not bypass robots exclusions or access blocks; preserve monograms until logo use is authorized. No raw company assets or private prospect data are committed.
+
+## Retrieval v2: modern logo markup and safe vector review
+
+Run enhanced discovery directly against verified public site URLs:
+
+```sh
+python tools/personalization/discover_batch.py batch.json --out /tmp/private-brand-discovery
+python tools/personalization/logo_lab.py rank tools/personalization/models/logo-ranker-experimental-v1.json /tmp/private-brand-discovery/candidates.json --out /tmp/ranked.json
+```
+
+Discovery considers structured logos, header/brand markup, image srcsets, lazy image attributes, picture sources, inline logo SVG, embedded image bytes, CSS background images and genuinely text-based wordmarks. It keeps original retrieved bytes in a private folder and records actual candidate URLs even when an asset cannot be fetched. SVGs with active/external content are rejected; vetted self-contained vectors can be rasterized locally with optional Inkscape for OCR and review. Text-only logos are distinct from image assets. Logo reuse and approved public presentation are still separate from discovery.
+
+**Recheck results:** of the original 104 sites attempted, 33 companies initially had confirmed logo assets. Reviewing previously fetched but unrendered SVGs recovered four additional company logos, bringing verified asset coverage to 37. The 29 reachable missing-logo pages rechecked produced 52 references and three text-wordmark candidates; 24 pages were readable on recheck. Three major asset CDN robots endpoints (Wix static, Duda/IRP, Webflow CDN) responded with HTTP 403, so they remain held. These are retrieval results, not new model-accuracy results. The earlier trained model remains experimental.
+
+An optional independent brand-data provider is supported by `brandfetch_adapter.py`. Brandfetch's documented Brand API offers 100 one-time free brand fetches at the time of testing; it returns logo references, palette and website typography candidates. This is a separate licensed provider, not a workaround for site blocks. An account holder must approve trial credits and provide a private environment key. No authenticated API calls have been made. After checking the current provider terms and remaining credits:
+
+```sh
+python tools/personalization/brandfetch_adapter.py batch.json --authorized-free-trial --max-requests 10 --out /tmp/provider-candidates.json
+```
+
+Do not scrape the Logo API CDN or assume permission for logo reuse, self-hosting, or model training; the free Logo API is for browser embedding, not programmatic image downloading. Only public company domains are sent. All outputs need review and should remain private until approved.
+
+References: [Brand API](https://docs.brandfetch.com/brand-api/overview), [Logo API restrictions](https://docs.brandfetch.com/logo-api/overview#usage-guidelines), [pricing and trial](https://brandfetch.com/developers/pricing).
+
+Tests: `cd tools/personalization && python -m unittest -v test_logo_lab.py test_logo_discovery.py`.

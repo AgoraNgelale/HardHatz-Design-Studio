@@ -21,7 +21,10 @@ def overlap(a,b):
 def ocr(img):
     if not shutil.which("tesseract"):return ""
     img=img.convert("RGBA")
-    canvas=Image.new("RGBA",img.size,"white");canvas.alpha_composite(img);img=canvas.convert("RGB")
+    alpha=img.getchannel("A");small=img.copy();small.thumbnail((128,128))
+    sample=[(r+g+b)/3 for r,g,b,a in small.getdata() if a>180]
+    bg="#1f2833" if sample and sum(sample)/len(sample)>205 and alpha.getextrema()[0]<128 else "white"
+    canvas=Image.new("RGBA",img.size,bg);canvas.alpha_composite(img);img=canvas.convert("RGB")
     if img.width<500:
         scale=min(4,500/max(img.width,1));img=img.resize((round(img.width*scale),round(img.height*scale)))
     img.thumbnail((1300,1300))
@@ -96,6 +99,11 @@ def extract(row,c,private_dir,vision=None):
             # Preserve bytes privately; do not execute or render arbitrary SVG documents.
             root=ET.fromstring(data);texts=[n.text.strip() for n in root.iter() if n.tag.split("}")[-1]=="text" and n.text and n.text.strip()]
             r.update(format="SVG",ocr_text=" ".join(texts),palette=brand_audit.logo_colors(data,ctype),font_style_candidates=[],motif_candidates=[],vector_viewbox=root.attrib.get("viewBox"),font_family_declared=sorted({n.attrib["font-family"] for n in root.iter() if "font-family" in n.attrib}))
+            from logo_discovery import render_svg
+            raster=render_svg(data)
+            if raster is not None:
+                r.update(width=raster.width,height=raster.height,ocr_text=ocr(raster) or r["ocr_text"],visual_features=visual_features(raster),palette=pixel_palette(raster))
+                if vision:r["vision"]=vision.describe(raster)
             ext=".svg"
         else:
             if not ctype.startswith("image/"):raise ValueError("Not an image")
