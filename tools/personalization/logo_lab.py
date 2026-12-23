@@ -7,7 +7,9 @@ import xml.etree.ElementTree as ET
 import brand_audit
 from PIL import Image
 
-FEATURES=["dom_score","explicit_logo","brand_name_match","header_evidence","ocr_match","horizontal","transparent","log_area","saturated_palette","vision_logo"]
+BASE_FEATURES=["dom_score","explicit_logo","brand_name_match","header_evidence","ocr_match","horizontal","transparent","log_area","saturated_palette","vision_logo"]
+VISUAL_FEATURES=["pixel_flatness","color_entropy","dominant_color_share","edge_density","contrast_span","near_white_share","near_black_share","text_length","image_alpha_share"]
+FEATURES=BASE_FEATURES+VISUAL_FEATURES
 NEG=re.compile(r"gravatar|avatar|facebook|instagram|google[-_ ]?review|rating[-_ ]?star|visa|mastercard|paypal|bbb[-_ ]|social[-_ ]",re.I)
 def words(s):return set(re.findall(r"[a-z0-9]{2,}",str(s).lower()))
 def distinctive(name):
@@ -37,6 +39,26 @@ def pixel_palette(img):
         key=tuple(min(255,round(c/10)*10) for c in (r,g,b));cnt[key]+=1
     total=sum(cnt.values()) or 1
     return [{"hex":"#"+''.join(f"{v:02X}" for v in rgb),"pixel_share":round(n/total,3)} for rgb,n in cnt.most_common(7)]
+
+def visual_features(img):
+    """Small image statistics that distinguish flat glyph/wordmark assets from photos."""
+    import numpy as np
+    rgba=img.convert("RGBA");rgba.thumbnail((128,128));a=np.asarray(rgba,dtype=float)/255
+    mask=a[:,:,3]>.5
+    transparent=1-float(mask.mean())
+    if not mask.any():return {k:0. for k in VISUAL_FEATURES if k!="text_length"}
+    # White composite, but retain original transparency as a separate feature.
+    pix=a[:,:,:3]*a[:,:,3:]+1-a[:,:,3:]
+    ink=pix[mask]
+    q=(ink*15).astype(int);_,freq=np.unique(q,axis=0,return_counts=True);f=freq/freq.sum()
+    gray=pix[:,:,0]*.299+pix[:,:,1]*.587+pix[:,:,2]*.114
+    diffs=np.concatenate((np.abs(np.diff(gray,axis=0)).ravel(),np.abs(np.diff(gray,axis=1)).ravel()))
+    return {"pixel_flatness":float((diffs<.02).mean()) if len(diffs) else 1.,
+       "color_entropy":float(-(f*np.log2(f)).sum()/12),
+       "dominant_color_share":float(f.max()),"edge_density":float((diffs>.12).mean()) if len(diffs) else 0.,
+       "contrast_span":float(gray.max()-gray.min()),
+       "near_white_share":float((ink.min(axis=1)>.91).mean()),"near_black_share":float((ink.max(axis=1)<.14).mean()),
+       "image_alpha_share":transparent}
 
 class LocalVision:
     """Optional frozen local CLIP checkpoint: no API calls or weight downloads."""
@@ -82,6 +104,7 @@ def extract(row,c,private_dir,vision=None):
             r.update(format=img.format,width=w,height=h,transparent_share=round(sum(alpha[:128])/max(w*h,1),3),ocr_text=ocr(img),palette=pixel_palette(img),dominant_brand_ink=brand_audit.logo_colors(data,ctype))
             ext={"PNG":".png","JPEG":".jpg","WEBP":".webp","GIF":".gif","AVIF":".avif","TIFF":".tiff","ICO":".ico"}.get(img.format)
             if not ext:raise ValueError("Unsupported image format")
+            r["visual_features"]=visual_features(img)
             if vision:r["vision"]=vision.describe(img)
         local=private_dir/f"{row['prospect_id']}-{digest[:16]}{ext}"
         local.write_bytes(data)
@@ -96,12 +119,15 @@ def features(r):
     ink=r.get("dominant_brand_ink",r.get("palette",[]))
     vision=r.get("vision",{}).get("asset_type",[])
     score=next((x["relative_score"] for x in vision if x["label"].startswith("an image of a company logo")),0.)
-    return dict(zip(FEATURES,[
+    base=dict(zip(BASE_FEATURES,[
         min(1,r.get("dom_score",0)/100),float("logo" in evidence or "wordmark" in evidence),
         overlap(r["brand"],evidence),float("header" in evidence or "first image" in evidence),
         overlap(r["brand"],r.get("ocr_text","")),float(1.2<=w/h<=6),float(r.get("transparent_share",0)>.02),
         min(1,math.log1p(w*h)/16),min(1,len(ink)/5),score
     ]))
+    base.update({k:float(r.get("visual_features",{}).get(k,0)) for k in VISUAL_FEATURES})
+    base["text_length"]=min(1,len(r.get("ocr_text",""))/60)
+    return base
 def collect(audit,out,vision_dir=None,include_negatives=False):
     rows=json.loads(audit.read_text());out.mkdir(parents=True,exist_ok=True)
     vision=LocalVision(vision_dir) if vision_dir else None
@@ -162,6 +188,8 @@ def rank(model,rows):
     m=json.loads(model.read_text());results=[]
     for r in rows:
         if not r.get("features"):continue
+        if any(k not in r["features"] for k in m["features"]):
+            results.append({**r,"ranking_score":0.0,"prediction":"hold — re-extract with latest visual features"});continue
         z=m["intercept"]+sum(w*(r["features"][k]-mu)/s for k,w,mu,s in zip(m["features"],m["coef"],m["mean"],m["scale"]))
         probability=1/(1+math.exp(-max(-60,min(60,z))))
         results.append({**r,"ranking_score":round(probability,4),"prediction":"review" if probability>=.75 else "hold"})
