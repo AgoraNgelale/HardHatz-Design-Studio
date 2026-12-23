@@ -462,3 +462,23 @@ main{background-color:var(--paper)}
 .wrap{max-width:calc(100% - max(18px,env(safe-area-inset-left,0px)) - max(18px,env(safe-area-inset-right,0px)))}
 footer{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+
+/* Closing CTA: the complete gold surface slides up as one piece. The outer
+   band keeps its place in the layout, clipping the motion at the footer. */
+.cta-band{padding:0;background:var(--paper);overflow:hidden;isolation:isolate}
+.cta-surface{padding:54px 0;background:linear-gradient(112deg,#d5a46d,#e6bd83 57%,#f0d2a3)}
+@keyframes hh-cta-rise{
+  from{transform:translate3d(0,var(--hh-cta-rise,100px),0)}
+  to{transform:translate3d(0,0,0)}
+}
+@media(max-width:760px){
+  .cta-surface{padding:36px 0;--hh-cta-rise:72px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .hh-cta-pending .cta-surface{transform:translate3d(0,var(--hh-cta-rise,100px),0)}
+  .hh-cta-revealed .cta-surface{animation:hh-cta-rise .72s cubic-bezier(.16,.84,.24,1) both}
+  .hh-cta-pending:focus-within .cta-surface{transform:none}
+}
+@media(prefers-reduced-motion:reduce),print{
+  .cta-surface{transform:none!important;animation:none!important}
+}

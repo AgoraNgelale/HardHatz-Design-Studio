@@ -70,3 +70,24 @@ if(phoneDemo){
   document.querySelectorAll('[data-demo-phone]').forEach(button=>button.addEventListener('click',()=>phoneDemo.showModal()));
   phoneDemo.addEventListener('click',event=>{if(event.target===phoneDemo)phoneDemo.close()});
 }
+
+// Give the final booking band its own one-time, full-panel slide.
+// Observe its stationary container so the moving surface never affects triggering.
+const closingBand=document.querySelector('.cta-band');
+if(closingBand && 'IntersectionObserver' in window){
+  const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  if(!preference.matches && closingBand.getBoundingClientRect().top>window.innerHeight){
+    const showClosingBand=(animate=true)=>{
+      closingBand.classList.remove('hh-cta-pending');
+      closingBand.classList.toggle('hh-cta-revealed',animate && !preference.matches);
+      closingObserver.disconnect();
+    };
+    const closingObserver=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)) showClosingBand();
+    },{threshold:0.08});
+    closingBand.classList.add('hh-cta-pending');
+    closingObserver.observe(closingBand);
+    closingBand.addEventListener('focusin',()=>showClosingBand(false),{once:true});
+    preference.addEventListener?.('change',event=>{if(event.matches)showClosingBand(false)});
+  }
+}
