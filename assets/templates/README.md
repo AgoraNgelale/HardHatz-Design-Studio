@@ -42,3 +42,12 @@ The master profiles intentionally include **fictional, clearly labeled** owner s
 - Use strong contrast, touch-friendly targets, keyboard focus indicators, and quick, restrained press/hover feedback. Reduced-motion preferences are respected. These are design hypotheses, not measured conversion lifts; compare actual qualified requests per visit when enough traffic is available.
 
 Design references: [Baymard button design research](https://baymard.com/blog/button-design), [NN/g button states](https://www.nngroup.com/articles/button-states-communicate-interaction/), [NN/g homepage principles](https://www.nngroup.com/articles/homepage-design-principles/), [WCAG 2.2 target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum).
+
+
+## Copywriting rules for service businesses
+
+The homepage uses short, plain sentences, active voice, direct "we" and "you" language, and a warm local tone. Lead with the customer's reason for visiting (a due notice, a septic problem, or a service check). Explain the work, the cost conversation, and the next step in concrete terms. The goal is roughly a fifth-grade reading level for body copy; necessary terms such as backflow, septic and inspection stay for clarity and search.
+
+When adapting a real client site, get client approval of every service and process claim. Verify how the team schedules, discusses cost, handles changes, cares for property, performs tests, and follows up. Use real owner stories, photos, reviews and places instead of the sample material. Don't promise on-time arrival, a passing test, a fixed price, report submission, or a guarantee unless the client confirms the policy. The sample form sends no request; keep real submissions and response claims disabled until integration is tested.
+
+References: [NN/g About Us user research](https://www.nngroup.com/articles/about-us-information-on-websites/), [NN/g web writing study](https://www.nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web/), [CDC plain language index](https://www.cdc.gov/ccindex/widget.html), [EPA septic care](https://www.epa.gov/septic/how-care-your-septic-system), [LA County backflow program](https://pw.lacounty.gov/core-service-areas/water-resources/waterworks-districts/backflow-prevention/). Water testing and reporting rules vary by local provider.

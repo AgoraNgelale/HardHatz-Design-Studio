@@ -18,7 +18,7 @@ def proof_section(cfg):
     for item in cfg.get("verified_reviews",[]):
         cards.append(f'<article class="verified-card"><blockquote>{esc(item["excerpt"])}</blockquote><p>{esc(item["attribution"])}</p>{link(item["source_url"])}</article>')
     if not cards: return ""
-    return '<section class="section verified-proof" id="verified-proof"><div class="wrap"><div class="section-head"><div><div class="eyebrow blue">CUSTOMER CONFIDENCE</div><h2>Credentials &amp; customer feedback</h2></div><p>Source-linked information to help you make an informed choice.</p></div><div class="verified-grid">'+''.join(cards)+'</div></div></section>'
+    return '<section class="section verified-proof" id="verified-proof"><div class="wrap"><div class="section-head"><div><div class="eyebrow blue">CUSTOMER CONFIDENCE</div><h2>Proof you can check</h2></div><p>See where these details come from.</p></div><div class="verified-grid">'+''.join(cards)+'</div></div></section>'
 
 def community_parts(cfg, values):
     mode=cfg.get("community_mode","none")
@@ -28,9 +28,10 @@ def community_parts(cfg, values):
         if cfg["brand"]!=demo_brands.get(cfg["template"]):
             raise ValueError("Fictional trust facts are for the master demo only. Set community_mode to none before adapting a real company.")
         return {
-            "footer_note":"HardHatz Web Design · Fictional business details &amp; reviews · Illustrative photos",
+            "footer_note":"HardHatz Web Design · Fictional business &amp; reviews · Sample photos",
             "hero_area":"SERVING "+values["town1"].upper()+" &amp; NEARBY COMMUNITIES",
             "review_nav":'<a href="#reviews">Reviews</a>',
+            "service_area_href":"#local",
             "loader_proof":f'<div class="site-loader-proof"><span class="site-loader-trust">Trusted by {values["town1"]} neighbors</span><span class="site-loader-stars">★★★★★</span><span class="site-loader-rating"><strong>{values["rating"]} / 5</strong> · {values["review_count"]} sample reviews</span></div>',
             "hero_review":f'<a class="hero-review-widget" href="#reviews" aria-label="Read sample customer reviews: {values["rating"]} out of 5, {values["review_count"]} sample reviews"><span class="hero-review-summary"><span class="hero-rating-stars" aria-hidden="true">★★★★★</span><span class="hero-rating-text"><strong>{values["rating"]}</strong> <span>· {values["review_count"]} sample reviews</span></span></span><span class="hero-review-action">Read reviews <span class="hero-review-arrow" aria-hidden="true">↓</span></span></a>',
             "trust_section":Template((ROOT/"community-badges.html").read_text()).substitute(values),
@@ -39,6 +40,7 @@ def community_parts(cfg, values):
     return {
         "footer_note":"Independent redesign concept · HardHatz Web Design",
         "hero_area":values["area_upper"],
+        "service_area_href":"#about",
         "loader_proof":"",
         "review_nav":'<a href="#verified-proof">Reviews</a>' if cfg.get("verified_reviews") else "",
         "hero_review":'<a class="hero-review-widget" href="#verified-proof"><span class="hero-review-summary"><span class="hero-rating-stars" aria-hidden="true">✓</span><span class="hero-rating-text"><strong>Customer reviews</strong></span></span><span class="hero-review-action">Read reviews <span class="hero-review-arrow" aria-hidden="true">↓</span></span></a>' if cfg.get("verified_reviews") else "",
@@ -56,7 +58,7 @@ def phone_parts(cfg, values):
         return {
             "header_phone":f'<button type="button" class="header-phone" data-demo-phone aria-label="Call {n}, demonstration number">{icon}<span><span class="call-word">Call </span>{n}</span></button>',
             "footer_phone":f'<button type="button" class="footer-phone" data-demo-phone aria-label="Call {n}, demonstration number">{icon}<span>{n}</span></button>',
-            "call_dialog":f'<dialog id="phone-demo" aria-labelledby="phone-demo-title"><form method="dialog"><div class="dialog-head"><div><div class="eyebrow blue">PHONE SERVICE</div><h2 id="phone-demo-title">Call {n}</h2></div><button class="close" type="submit" aria-label="Close">×</button></div><p class="demo-alert">This is a fictional phone number. No call was placed.</p><button class="btn submit" type="submit">Close</button></form></dialog>',
+            "call_dialog":f'<dialog id="phone-demo" aria-labelledby="phone-demo-title"><form method="dialog"><div class="dialog-head"><div><div class="eyebrow blue">PHONE SERVICE</div><h2 id="phone-demo-title">Call {n}</h2></div><button class="close" type="submit" aria-label="Close">×</button></div><p class="demo-alert">This is a sample phone number. No call was made.</p><button class="btn submit" type="submit">Close</button></form></dialog>',
         }
     phone=cfg.get("verified_phone")
     if not phone:
