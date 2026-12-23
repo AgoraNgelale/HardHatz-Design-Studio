@@ -482,3 +482,32 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
 @media(prefers-reduced-motion:reduce),print{
   .cta-surface{transform:none!important;animation:none!important}
 }
+
+/* Branded two-second entry screen. CSS-only, so it cannot get stuck waiting
+   for images, network requests or application JavaScript. */
+.site-loader[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .site-loader[hidden]{
+    display:grid;position:fixed;inset:0;z-index:1000;place-items:center;
+    padding:24px;background:#142e28;color:#fffdf4;
+    animation:hh-loader-dismiss .34s cubic-bezier(.28,.7,.22,1) 1.95s forwards;
+  }
+  .site-loader-inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:17px;width:100%;max-width:340px}
+  .site-loader .brand-symbol{
+    width:96px;height:96px;border-radius:24px;background:#204b3f;color:#f2c382;
+    box-shadow:0 0 0 1px #eec48a4d,inset 0 1px 0 #f3d3a433,0 16px 45px #091e1859;
+    animation:hh-loader-logo .56s cubic-bezier(.18,.8,.26,1) both;
+  }
+  .site-loader .brand-symbol svg{width:64px;height:64px}
+  .site-loader-name{font-size:clamp(23px,5vw,30px);font-weight:850;letter-spacing:.04em;line-height:1.1}
+  .site-loader-descriptor{font-size:10px;letter-spacing:.15em;line-height:1.5;color:#b9d0b9;font-weight:700;margin-top:-9px}
+  .site-loader-progress{width:116px;height:3px;overflow:hidden;background:#ffffff25;border-radius:999px;margin-top:10px}
+  .site-loader-progress::before{content:"";display:block;width:100%;height:100%;background:#efc58b;border-radius:inherit;transform-origin:left;animation:hh-loader-progress 1.9s cubic-bezier(.35,.68,.38,1) both}
+  /* Keyboard access or a restored deep link never has to wait. */
+  body:focus-within .site-loader{display:none}
+  html:has(:target) .site-loader{display:none}
+}
+@keyframes hh-loader-logo{from{opacity:0;transform:translateY(9px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes hh-loader-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes hh-loader-dismiss{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce),print{.site-loader[hidden]{display:none!important}}
