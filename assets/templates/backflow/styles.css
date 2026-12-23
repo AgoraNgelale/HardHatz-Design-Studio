@@ -718,8 +718,9 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
    uses transform/opacity; the sticky header and its neighbors never reflow. */
 .header-phone{position:relative}
 .header-phone::after{
-  content:"";position:absolute;inset:-1px;border:2px solid #c3934e;
+  content:"";position:absolute;inset:-1px;border:2px solid #e7ab32;
   border-radius:inherit;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 2px #ffe3a9b3,0 0 9px 3px #e9ad42a6,inset 0 0 7px #ffde8e80;
 }
 @keyframes hh-phone-lift{
   0%,22%,100%{transform:translateY(0) scale(1)}
@@ -727,7 +728,7 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
 }
 @keyframes hh-phone-ripple{
   0%{opacity:0;transform:scale(1)}
-  5%{opacity:.7;transform:scale(1.01)}
+  5%{opacity:1;transform:scale(1.01)}
   23%,100%{opacity:0;transform:scale(1.065,1.15)}
 }
 @media(prefers-reduced-motion:no-preference){
