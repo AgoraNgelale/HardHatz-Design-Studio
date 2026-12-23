@@ -20,6 +20,28 @@ def proof_section(cfg):
     if not cards: return ""
     return '<section class="section verified-proof" id="verified-proof"><div class="wrap"><div class="section-head"><div><div class="eyebrow blue">CUSTOMER CONFIDENCE</div><h2>Credentials &amp; customer feedback</h2></div><p>Source-linked information to help you make an informed choice.</p></div><div class="verified-grid">'+''.join(cards)+'</div></div></section>'
 
+def community_parts(cfg, values):
+    mode=cfg.get("community_mode","none")
+    if mode not in ("none","demo"): raise ValueError("Unknown community mode")
+    if mode=="demo":
+        demo_brands={"backflow":"Clearline","septic":"Ironfield"}
+        if cfg["brand"]!=demo_brands.get(cfg["template"]):
+            raise ValueError("Fictional trust facts are for the master demo only. Set community_mode to none before adapting a real company.")
+        return {
+            "disclosure":"Fictional brand, business facts &amp; reviews · Illustrative photography · Demo only",
+            "hero_area":"SERVING "+values["town1"].upper()+" &amp; NEARBY COMMUNITIES",
+            "review_nav":'<a href="#reviews">Reviews</a>',
+            "trust_section":Template((ROOT/"community-badges.html").read_text()).substitute(values),
+            "community_sections":Template((ROOT/"community.html").read_text()).substitute(values),
+        }
+    return {
+        "disclosure":"Illustrative photography · Demo only",
+        "hero_area":values["area_upper"],
+        "review_nav":'<a href="#verified-proof">Reviews</a>' if cfg.get("verified_reviews") else "",
+        "trust_section":Template((ROOT/"trust-default.html").read_text()).substitute(values),
+        "community_sections":Template((ROOT/"about-default.html").read_text()).substitute(values),
+    }
+
 def build(config_path, output):
     cfg=json.loads(config_path.read_text())
     kind=cfg["template"]
@@ -29,10 +51,11 @@ def build(config_path, output):
     cfg["descriptor_upper"]=cfg["descriptor"].upper()
     values={k:html.escape(v,quote=True) for k,v in cfg.items() if isinstance(v,str)}
     values["verified_proof"]=proof_section(cfg)
+    values.update(community_parts(cfg, values))
     markup=Template((ROOT/"layout.html").read_text()).substitute(values)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(markup,encoding="utf-8")
-    for file in ("styles.css","script.js","assets/hero.webp","assets/service-photos.webp"):
+    for file in ("styles.css","script.js","assets/hero.webp","assets/service-photos.webp","assets/community.webp"):
         source=master/file
         target=output.parent/file
         if source.resolve()!=target.resolve() and not target.exists():
