@@ -34,6 +34,11 @@ class TestPipeline(unittest.TestCase):
         for key,val in [("preview_id","../../escape"),("website","javascript:alert(1)"),("services",[]),("reviews",[{}])]:
             x=copy.deepcopy(PROFILES[0]);x[key]=val
             with self.assertRaises(ValueError):p.render(x)
+    def test_reviewed_brand_theme(self):
+        x=copy.deepcopy(PROFILES[0]);x["brand_palette"]={"primary":"#0C246C","secondary":"#CC000C","source_url":"https://example.com/logo.png","reviewed":True}
+        markup=p.render(x);self.assertIn("brand-styles.css",markup);self.assertIn("--hh-c-",markup)
+        x["brand_palette"]["reviewed"]=False
+        with self.assertRaises(ValueError):p.render(x)
     def test_escape(self):
         x=copy.deepcopy(PROFILES[0]);x["brand"]='<script>alert(1)</script>'
         self.assertIn("&lt;script&gt;",p.render(x))

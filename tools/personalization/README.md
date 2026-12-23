@@ -31,3 +31,13 @@ Tests cover actual service card count, safe form, no live call, URL escaping, so
 ## Client launch
 
 Keep the proposal static. For signed clients, connect domain and approved GoHighLevel forms / contact routing, then test lead intake, pipeline, missed-call handling, reminders and any enabled workflows. Do not turn on outreach or lead delivery from these draft pages. GHL's snapshots and custom values can speed repeatable onboarding without provisioning a sub-account for each cold prospect.
+
+## Brand audit (optional)
+
+`python tools/personalization/brand_audit.py batch.json --out /tmp/brand-audit.json`
+
+The audit discovers logo candidate URLs, logo pixel palettes (Pillow is optional), page CSS color candidates and Wix site's declared theme palette. It checks robots rules, uses limited requests and does not retry blocked sites. It does not establish logo ownership or permission, and site-builder defaults/first-image candidates can be misleading.
+
+Review the source logo or actual theme before adding a profile's optional `brand_palette` object:
+`{"primary":"#123456","secondary":"#DFA43C","source_url":"https://example.com/","evidence":"logo","reviewed":true}`.
+Secondary is optional; the original gold stays when only one brand color is reliable. The generator maps the original template colors to the reviewed hues while maintaining approximate relative luminance, preserving the layout, motion and visual hierarchy. Shared brand styles are rebuilt from the masters when a branded batch is generated. For uncertain palettes, omit the field; the original master is retained. No company logo is copied or hotlinked to the public proposal until permission is verified.

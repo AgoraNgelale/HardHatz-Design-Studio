@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "assets/templates"
 sys.path.insert(0, str(TEMPLATES))
 import build as master
+import brand_theme
 
 BASE_URL = "https://agorangelale.github.io/HardHatz-Design-Studio/assets/previews/"
 ESC = lambda x: html.escape(str(x), quote=True)
@@ -45,6 +46,10 @@ def validate(p):
     for f in p.get("facts",[]):
         required(f["label"],"fact label",60);required(f["detail"],"fact detail",180);source(f["source"])
     if len(p.get("facts",[]))>4: raise ValueError("At most 4 source-linked facts")
+    if p.get("brand_palette"):
+        bp=p["brand_palette"]
+        if bp.get("reviewed") is not True or not brand_theme.valid_color(bp.get("primary")) or (bp.get("secondary") and not brand_theme.valid_color(bp.get("secondary"))): raise ValueError("Brand palette needs a reviewed source and valid colors")
+        source(bp["source_url"])
     if p.get("reviews"): raise ValueError("Review reuse requires separate client approval; omit from unsolicited proposals")
 
 def render(p):
@@ -131,6 +136,12 @@ def render(p):
     # Share master assets rather than duplicate photos and CSS for every prospect.
     rel=f"../../templates/{kind}/"
     markup=markup.replace('href="styles.css?',f'href="{rel}styles.css?').replace('src="script.js?',f'src="{rel}script.js?').replace('src="assets/hero.webp"',f'src="{rel}assets/hero.webp"')
+    if p.get("brand_palette"):
+        bp=p["brand_palette"];css=(TEMPLATES/kind/"styles.css").read_text()
+        theme=brand_theme.theme_vars(css,bp["primary"],bp.get("secondary"))
+        markup=markup.replace(f'href="{rel}styles.css?',f'href="{rel}brand-styles.css?')
+        markup=markup.replace("</head>",f"<style>{theme}</style>\n</head>")
+        markup=markup.replace('content="#142e28"',f'content="{brand_theme.remap("142e28",bp["primary"])}"',1)
     markup=markup.replace("</head>",'<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'; base-uri \'none\'"><link rel="stylesheet" href="../proposal.css?v=1">\n</head>')
     markup=markup.replace('aria-label="Read sample customer reviews"', 'aria-label="Customer reviews"')
     forbidden=("Clearline","Ironfield","Maple Crossing","555-0142","555-0176","Daniel Mercer","Elena Morales","Unused service","tel:")
@@ -151,6 +162,7 @@ def run(batch, out, report):
             rendered.append((p,markup))
         except (ValueError,KeyError,TypeError) as e: failures.append(f"{p.get('prospect_id','unknown')}: {e}")
     if failures: raise ValueError("Batch rejected before writing:\n"+"\n".join(failures))
+    if any(p.get("brand_palette") for p,_ in rendered):brand_theme.prepare_styles(TEMPLATES)
     for p,markup in rendered:
         folder=out/p["preview_id"]
         folder.mkdir(parents=True,exist_ok=True)
