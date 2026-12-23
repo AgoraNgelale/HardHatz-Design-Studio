@@ -1,23 +1,24 @@
-# Hardhatz reusable website masters
+# HardHatz master templates
 
-Two standalone fictional master concepts for a scalable preview-first workflow:
+Both masters reuse the latest **A-A Backflow** design (warm limestone, deep green, copper accents, photo-led hero, card grid, process, coverage, FAQ and modal request flow). The original A-A Backflow repository is unchanged.
 
-- **Clearline**: backflow, with notice/annual test/repair paths.
-- **Ironfield**: septic and liquid waste, with residential/commercial/inspection paths.
+- **Clearline** — backflow testing, repair and installation.
+- **Ironfield** — septic pumping, maintenance and inspections.
 
-Each template has a separate directory and can be edited independently. The same generator handles building a static, responsive HTML file from a JSON configuration. No packages, analytics, external fonts, or server are required.
+Each published folder contains its own HTML, CSS, JavaScript and optimized hero image. Edit independently or regenerate from the editable JSON profile and shared `layout.html`.
 
-## Generate a preview
+## Generate both masters
 
-Run `python3 build.py` to refresh both fictional master pages.
-
-Copy the matching `business.json` to a new file, update the brand, actual services, coverage, headlines and FAQ using independently verified business information, then generate a new file:
 ```sh
-python3 build.py --config fictional-example.json --output previews/fictional-example/index.html
+python3 build.py
 ```
 
-Use each preview only as a clearly labelled **unofficial design concept**, not a live contractor website or affiliation claim. Do not add fabricated certifications, reviews, job volumes or operating hours. Replace illustrative graphics with authorized business photos when appropriate. Verify the business's actual contact information, services, licenses and reporting process. Leave the form in demo mode: it validates input locally but does not transmit or persist any information. Do not put private prospect lists, private mailing addresses, credentials or real leads in this public repository. Production lead intake (including GHL) must be configured and tested separately after the client approves.
+## Generate a customized preview
 
-## Existing design library
+Copy the relevant `business.json` to a new file and update the brand, text and relevant business facts.
 
-The interaction pattern is based on the Hardhatz vault's HyperUI button, numbered-features and split-form assets and PatternCraft background treatment (MIT); this implementation is dependency-free, with original vector artwork and a shared CSS layout adapted into two palettes.
+```sh
+python3 build.py --config company.json --output previews/company/index.html
+```
+
+The generator copies missing CSS, script and hero image into the output folder. Replace the hero image with approved company photography as needed. Existing customized CSS, JS and images are preserved. The preview has no tracking, real contact submission or live booking. The demo uses fictional brand data and illustrative images. Add actual contact details, licenses and verified reviews only after checking sources; never use the A-A company identity or testimonials for another business. Connect live forms only after client authorization and integration testing.
