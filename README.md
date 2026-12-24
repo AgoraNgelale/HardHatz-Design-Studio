@@ -30,3 +30,7 @@ Individual client concepts live in separate repositories and deploy independentl
 In Settings → Pages, select GitHub Actions. Push to `main` or run the deployment workflow manually.
 
 Client concepts are independent, unofficial demonstrations. Do not collect customer information or represent a prospect as a client without their authorization.
+
+## Paying-client website launch
+
+See the [client launch system](tools/production/README.md) for standalone staging exports, isolated production hosting, DNS cutover, verification and rollback. Prospect demos remain preview-only.
