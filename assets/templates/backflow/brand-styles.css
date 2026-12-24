@@ -714,26 +714,27 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
   .btn,.text-btn,.header-phone,.footer-phone,.close,.hero-review-widget,.trust-motion-toggle{translate:none!important;transform:none!important;transition:none!important}
 }
 
-/* A short, restrained call-button pulse every four seconds. The ripple
-   uses transform/opacity; the sticky header and its neighbors never reflow. */
+/* Quiet double-beat phone CTA at 72 BPM (833ms/cycle).
+   Only transform and opacity change: the header and its neighbors never reflow. */
 .header-phone{position:relative}
 .header-phone::after{
-  content:"";position:absolute;inset:-1px;border:2px solid var(--hh-c-e7ab32,#e7ab32);
+  content:"";position:absolute;inset:-1px;border:2px solid rgb(245 186 62);
   border-radius:inherit;pointer-events:none;opacity:0;
-  box-shadow:0 0 0 2px var(--hh-c-ffe3a9b3,#ffe3a9b3),0 0 9px 3px var(--hh-c-e9ad42a6,#e9ad42a6),inset 0 0 7px var(--hh-c-ffde8e80,#ffde8e80);
+  box-shadow:0 0 0 1px rgb(255 227 169 / 55%),0 0 8px 2px rgb(233 173 66 / 50%),inset 0 0 6px rgb(255 222 142 / 35%);
 }
 @keyframes hh-phone-lift{
-  0%,22%,100%{transform:translateY(0) scale(1)}
-  8%{transform:translateY(-2px) scale(1.025)}
+  0%,27%,52%,100%{transform:scale(1)}
+  12%{transform:scale(1.018)}
+  39%{transform:scale(1.011)}
 }
 @keyframes hh-phone-ripple{
-  0%{opacity:0;transform:scale(1)}
-  5%{opacity:1;transform:scale(1.01)}
-  23%,100%{opacity:0;transform:scale(1.065,1.15)}
+  0%,27%,52%,100%{opacity:0;transform:scale(1)}
+  12%{opacity:.58;transform:scale(1.025,1.07)}
+  39%{opacity:.32;transform:scale(1.015,1.04)}
 }
 @media(prefers-reduced-motion:no-preference){
-  .header-phone{animation:hh-phone-lift 4s cubic-bezier(.22,.72,.32,1) 4s infinite}
-  .header-phone::after{animation:hh-phone-ripple 4s ease-out 4s infinite}
+  .header-phone{animation:hh-phone-lift 833ms ease-in-out .4s infinite}
+  .header-phone::after{animation:hh-phone-ripple 833ms ease-in-out .4s infinite}
   .header-phone:focus-visible,.header-phone:active,
   .header-phone:focus-visible::after,.header-phone:active::after,
   body:has(dialog[open]) .header-phone,body:has(dialog[open]) .header-phone::after,
@@ -746,3 +747,10 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
 @media(prefers-reduced-motion:reduce),print{
   .header-phone,.header-phone::after{animation:none!important}
 }
+
+/* Service detail links: match the card surface, not the page background. */
+.service-card a.seo-card-link{display:inline-flex;align-items:center;align-self:flex-start;gap:10px;min-height:44px;padding:9px 0;margin-top:4px;font-size:15px;font-weight:750;line-height:1.4;color:var(--navy);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.service-card a.seo-card-link:hover,.service-card a.seo-card-link:focus-visible{color:var(--navy);text-decoration-thickness:2px}
+.service-card.featured a.seo-card-link,.service-card.featured a.seo-card-link:hover,.service-card.featured a.seo-card-link:focus-visible{color:#fff}
+.service-card a.seo-card-link:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
+.service-card a.seo-card-link>span[aria-hidden="true"]{font-size:0;display:inline-block;flex:none;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-left:1px}
