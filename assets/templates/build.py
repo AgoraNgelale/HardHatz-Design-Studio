@@ -4,6 +4,7 @@ import argparse, html, json, shutil, re
 from pathlib import Path
 from string import Template
 from urllib.parse import urlsplit
+import seo_pages
 ROOT=Path(__file__).resolve().parent
 def proof_section(cfg):
     def esc(v): return html.escape(str(v), quote=True)
@@ -89,7 +90,7 @@ def build(config_path, output):
     values.update(phone_parts(cfg, values))
     markup=Template((ROOT/"layout.html").read_text()).substitute(values)
     output.parent.mkdir(parents=True,exist_ok=True)
-    output.write_text(markup,encoding="utf-8")
+    seo_pages.write(markup,output.parent)
     for file in ("styles.css","script.js","assets/hero.webp","assets/service-photos.webp","assets/community.webp"):
         source=master/file
         target=output.parent/file

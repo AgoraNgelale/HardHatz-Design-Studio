@@ -1,0 +1,51 @@
+{
+  "backflow-testing": {
+    "match": ["backflow test", "backflow testing", "annual backflow", "assembly certification", "device testing", "multiple-device testing", "backflow inspection"],
+    "intro": "A backflow test checks that a device helps prevent water from flowing the wrong way. A test may be due each year, but the due date and report rules depend on your water provider.",
+    "when": ["You received a test notice or a reminder from your water provider.", "A device was just installed, repaired or replaced.", "You manage a property and need to know which devices are due."],
+    "prepare": ["Share the notice, due date and property address.", "Tell the tester where the device is and how to reach it.", "Ask who submits the report and what proof of testing you will receive."],
+    "faq": [["Do I need to shut off the water?", "Some tests require a short interruption. Ask your tester what to expect for your device."], ["What happens if the device fails?", "A tester can explain the results. Depending on the problem, a repair or replacement and another test may be needed."], ["How often do I need a backflow test?", "Check your water provider’s notice and local rules. Not every device or water provider has the same schedule."]]
+  },
+  "backflow-repair": {
+    "match": ["backflow repair", "repair & maintenance", "backflow maintenance", "device repair"],
+    "intro": "Leaks, wear or a failed test can mean a backflow device needs attention. A repair starts with finding out what went wrong. The right fix depends on the device, its condition and local rules.",
+    "when": ["Your tester says the device failed.", "You notice water leaking around the device.", "Parts are worn, stuck or damaged."],
+    "prepare": ["Have the failed test report or error details ready.", "Share the make and model if you can read them safely.", "Ask about repair versus replacement, pricing and whether a new test is due."],
+    "faq": [["Can every device be repaired?", "Not always. The condition, available parts and required approvals may make replacement a better option."], ["Will a repair mean I need another test?", "Repairs may need a follow-up test and report. Confirm the test rules with your water provider."], ["Can I fix the device myself?", "Backflow devices protect drinking water. Ask a qualified professional and check local requirements before making changes."]]
+  },
+  "backflow-installation": {
+    "match": ["installation & replacement", "backflow installation", "backflow replacement", "new device", "new assembly"],
+    "intro": "A new or replacement backflow prevention assembly should match the type of water connection and local rules. Ask a qualified provider to review the site before work begins.",
+    "when": ["A building or irrigation system needs a new protected water connection.", "An existing device is badly worn or not practical to repair.", "A water provider has asked for an approved device or a change."],
+    "prepare": ["Share the property type and any water provider requirements.", "Tell the provider where the water line and proposed device are.", "Ask what permits, approval, installation and testing may be needed."],
+    "faq": [["Which backflow device do I need?", "That depends on the water connection, hazard and local requirements. A qualified provider can help you confirm the right type."], ["What affects the cost?", "Device size, access, pipe changes, permits and testing can all affect the price."], ["Do new devices need testing?", "Many water providers require a test after installation. Confirm the steps before scheduling."]]
+  },
+  "septic-pumping": {
+    "match": ["septic tank pumping", "septic pumping", "tank pumping", "septic tank cleaning", "septic cleaning", "septic pump", "commercial pumping"],
+    "intro": "Pumping removes built-up solids and liquid from a septic tank so it can keep working as intended. Routine care can reduce the chance of costly problems. The right schedule depends on the tank, household size and local rules.",
+    "when": ["It has been a few years since your last pump.", "You have a maintenance reminder or a local service requirement.", "You have noticed trouble and need a professional to assess the system."],
+    "prepare": ["Share your last pump date and tank size if known.", "Tell the crew where the tank is and whether a truck can reach it.", "Keep people and pets away from the work area. Leave the tank lid closed."],
+    "faq": [["How often should I pump my septic tank?", "The EPA recommends pumping many household tanks every three to five years. Your tank and local guidance may call for a different schedule."], ["Will pumping fix a failing drain field?", "Not always. A full tank is only one possible cause of trouble. Ask a professional to look at the system."], ["What affects the price?", "Tank size, access, travel and the condition of the system can affect a pumping quote."]]
+  },
+  "septic-repair": {
+    "match": ["septic maintenance", "septic repair", "system repair", "risers", "filters", "maintenance & repair"],
+    "intro": "Slow drains, bad smells or wet spots may be signs of a septic problem. The cause may be inside the house, at the tank or farther along the system. A professional can help you work out what needs attention.",
+    "when": ["Drains stay slow or you notice unusual smells.", "Your tank alarm or an inspection indicates a problem.", "A maintenance visit is due or access parts need attention."],
+    "prepare": ["Tell the provider what changed and when it started.", "Share past service dates, any reports and system details.", "Ask how the problem will be checked and what repairs may be needed."],
+    "faq": [["What if sewage is backing up?", "Avoid contact with sewage and keep children and pets away. Call a qualified service provider promptly."], ["Does every septic issue need a new system?", "No. The right action depends on the cause. Get an assessment and discuss repair options first."], ["Can maintenance prevent every problem?", "No, but routine checks and proper use can help catch some problems before they grow."]]
+  },
+  "septic-inspection": {
+    "match": ["septic inspection", "system inspection", "real estate inspection", "septic system checks", "septic checks"],
+    "intro": "A septic inspection helps you understand the condition of a system and whether more work may be needed. A home sale or a local rule can require a particular kind of inspection or report.",
+    "when": ["You are buying or selling a property with a septic system.", "You want to understand the condition or care needs of your system.", "A local authority or lender has asked for a report."],
+    "prepare": ["Share deadlines and what the buyer, lender or local authority requires.", "Have available septic records, permits and past service dates ready.", "Tell the inspector where the system is and how it can be accessed."],
+    "faq": [["Is an inspection the same as pumping?", "No. Pumping removes waste; an inspection checks the system's condition. Some inspections may include or require pumping."], ["Will every inspection use the same checklist?", "No. The scope depends on local rules, the system and the purpose of the inspection."], ["Can I use the report for a home sale?", "Ask whether the inspection meets the buyer's, lender's and local authority's requirements before you book."]]
+  },
+  "grease-trap-pumping": {
+    "match": ["grease trap", "grease interceptor"],
+    "intro": "A grease trap or interceptor helps keep fats, oils and grease out of the sewer. Regular service helps remove collected waste. Local pretreatment rules can set different care and recordkeeping requirements.",
+    "when": ["Your maintenance schedule is due.", "Your kitchen has a grease interceptor that needs service.", "Your utility asks for service records or an inspection."],
+    "prepare": ["Share the type and size of your trap if known.", "Tell the provider where the equipment is and how to access it.", "Check the local service interval and whether you need a record of the visit."],
+    "faq": [["How often is service due?", "Follow the utility's requirements and the equipment's needs. Schedules vary by location and use."], ["What affects the price?", "Size, access, waste volume and service needs can affect the quote."]]
+  }
+}

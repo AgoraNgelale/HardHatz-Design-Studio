@@ -69,7 +69,7 @@ def stage(profiles,reviews,out,report):
     if any(p.get("brand_palette") for p,_ in rendered): gen.brand_theme.prepare_styles(gen.TEMPLATES)
     for p,markup in rendered:
         folder=out/p["preview_id"];folder.mkdir(parents=True,exist_ok=True)
-        (folder/"index.html").write_text(markup,encoding="utf-8")
+        gen.seo_pages.write(markup,folder)
     report.parent.mkdir(parents=True,exist_ok=True)
     with report.open("w",newline="",encoding="utf-8") as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)

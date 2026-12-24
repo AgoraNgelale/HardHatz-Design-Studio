@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "assets/templates"
 sys.path.insert(0, str(TEMPLATES))
 import build as master
+import seo_pages
 import brand_theme
 
 BASE_URL = "https://agorangelale.github.io/HardHatz-Design-Studio/assets/previews/"
@@ -180,7 +181,7 @@ def render(p):
     if any(x.lower() in markup.lower() for x in forbidden): raise ValueError("Unsafe or placeholder content in proposal")
     if markup.count('class="service-card')!=len(p["services"]): raise ValueError("Service card count differs")
     if "noindex,nofollow" not in markup or "Not the official site" not in markup: raise ValueError("Missing draft protections")
-    return markup
+    return seo_pages.generate(markup)["index.html"]
 
 def run(batch, out, report):
     profiles=json.loads(batch.read_text())
@@ -198,7 +199,7 @@ def run(batch, out, report):
     for p,markup in rendered:
         folder=out/p["preview_id"]
         folder.mkdir(parents=True,exist_ok=True)
-        (folder/"index.html").write_text(markup,encoding="utf-8")
+        seo_pages.write(markup,folder)
     report.parent.mkdir(parents=True,exist_ok=True)
     with report.open("w",newline="",encoding="utf-8") as f:
         writer=csv.DictWriter(f,fieldnames=["prospect_id","company","current_website","preview_url","checked_on","status"])
