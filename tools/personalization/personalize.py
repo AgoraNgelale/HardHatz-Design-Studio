@@ -34,6 +34,7 @@ def validate(p):
     for key in ("brand","descriptor","area","area_short","headline","accent_headline","description","about"):
         required(p.get(key),key,400)
     source(p["website"]); source(p["about_source"]); source(p["area_source"])
+    if p.get("reference_kind", "website") not in ("website", "registry"): raise ValueError("Invalid reference kind")
     date.fromisoformat(p["checked_on"])
     if not 1 <= len(p["services"]) <= 3: raise ValueError("Provide 1–3 sourced services")
     for s in p["services"]:
@@ -93,6 +94,12 @@ def render(p):
         ("Service area",p["area_short"])
     ]
     for i,(title,detail) in enumerate(details,1): cfg[f"trust{i}_title"]=title;cfg[f"trust{i}_detail"]=detail
+    if p.get("reference_kind") == "registry":
+        cfg.update(area_intro=f"Business location: {p['area']}.",
+                   services_intro=f"Start with the service you need. Ask {p['brand']} about availability.",
+                   faq4_q="Can you serve my address?",faq4_a="Contact the business to confirm whether your property is within its service area.",
+                   faq5_a="Confirm contact details and availability from the public business listing.")
+        cfg["trust4_title"]="Business location"
     if kind=="backflow":
         cfg.update(prep2_title="Ask who sends the report",prep2_detail="Your water provider may have its own rules. Ask who will send the test results.",
                    faq1_q="What is a backflow device?",faq1_a="It helps keep water from flowing the wrong way.",faq2_q="When is a test due?",faq2_a="Check the date on your water provider's notice.")
@@ -131,6 +138,21 @@ def render(p):
     raw=raw.replace('name="name" required autocomplete="name"','name="name" required autocomplete="off"').replace('autocomplete="tel"','autocomplete="off"').replace('autocomplete="email"','autocomplete="off"').replace('autocomplete="street-address"','autocomplete="off"')
     raw=raw.replace('<div class="service-grid">',f'<div class="service-grid hh-count-{len(p["services"])}">')
     markup=Template(raw).substitute(values)
+    # A regulator/directory listing is evidence of a business, not its official website.
+    if p.get("reference_kind") == "registry":
+        for a,b in (
+            ("Official website ↗","Source listing ↗"),
+            ("Learn more on the official site ↗","Business listing ↗"),
+            ("Details from the company website.","Details from public business records."),
+            ("For real service, use the company’s official website.","For real service, confirm contact details from the public business listing."),
+            ("Use the contact details on the official website.","Confirm the business contact details and availability."),
+            ("Check the official company site for availability.","Ask the company to confirm coverage and availability."),
+            ("Service area: ","Business location: "),
+            ("See official website","See business listing"),
+            (">Service area</a>",">Business location</a>"),
+            ("SERVICE AREA</div>","BUSINESS LOCATION</div>"),
+            ("Service area source ↗","Location source ↗"),
+        ): markup=markup.replace(a,b)
     # Original typography and layout, independently branded monogram instead of a copied trademark.
     words=re.findall(r"[A-Za-z0-9]+",p["brand"])
     # Text-only concept marks: retain distinctive real acronyms, not third-party graphics.
@@ -141,6 +163,8 @@ def render(p):
     category=p.get("brand_style",{}).get("category","sans")
     markup=markup.replace('<body>',f'<body class="hh-prospect hh-brand-{category}">')
     markup=markup.replace('<div class="wrap nav">','<div class="hh-concept-note"><span>Independent concept by HardHatz · Not the official site</span><a href="'+official+'" rel="noopener noreferrer">Official site ↗</a></div><div class="wrap nav">',1)
+    if p.get("reference_kind") == "registry":
+        markup=markup.replace(">Official site ↗</a>"," >Source listing ↗</a>")
     # Share master assets rather than duplicate photos and CSS for every prospect.
     rel=f"../../templates/{kind}/"
     markup=markup.replace('href="styles.css?',f'href="{rel}styles.css?').replace('src="script.js?',f'src="{rel}script.js?').replace('src="assets/hero.webp"',f'src="{rel}assets/hero.webp"')
@@ -189,4 +213,5 @@ if __name__=="__main__":
     parser.add_argument("--report",type=Path,required=True)
     args=parser.parse_args()
     run(args.batch,args.out,args.report)
+
 

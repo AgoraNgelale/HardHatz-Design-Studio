@@ -58,3 +58,8 @@ Each brand review contains the official `website`, `identity_reviewed: true` and
 The batch checks domain identity before merging a reviewed brand, validates the draft, isolates invalid/duplicate rows, and writes a private SHA-256/quality/status report with explicit HOLD reasons. The output is staged, not published. Inspect the actual company facts, visuals and mobile interactions before committing only the staged pages you approve. Old staged files are not an approval signal: use the current run report and a fresh output directory. No outbound contact or publishing is performed automatically.
 
 Run `python -m unittest -v test_personalize.py test_batch_pipeline.py test_logo_discovery.py` from this directory.
+
+
+### Directory-sourced first-site concepts
+
+Use the optional `reference_kind: "registry"` when an official company site is not confirmed but an official business listing provides the company's trading name, service category, and location. In this mode `website` is the published HTTPS reference listing, not a claimed company website. The generated links say "Source listing" and coverage is phrased as business location with availability to be confirmed. Never claim the company has no website solely because one is not found; never invent service types, reviews, credentials, owners, service areas, or delivery promises. Keep the source profile and recipient email private.
