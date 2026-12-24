@@ -714,27 +714,25 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
   .btn,.text-btn,.header-phone,.footer-phone,.close,.hero-review-widget,.trust-motion-toggle{translate:none!important;transform:none!important;transition:none!important}
 }
 
-/* Quiet double-beat phone CTA at 72 BPM (833ms/cycle).
+/* Quiet single-beat phone CTA at 35 BPM (1714ms/cycle).
    Only transform and opacity change: the header and its neighbors never reflow. */
-.header-phone{position:relative}
+.header-phone{position:relative;--phone-glow:var(--hh-c-ebbd81,#ebbd81)}
 .header-phone::after{
-  content:"";position:absolute;inset:-1px;border:2px solid rgb(245 186 62);
+  content:"";position:absolute;inset:-1px;border:2px solid color-mix(in srgb,var(--phone-glow) 85%,white);
   border-radius:inherit;pointer-events:none;opacity:0;
-  box-shadow:0 0 0 1px rgb(255 227 169 / 55%),0 0 8px 2px rgb(233 173 66 / 50%),inset 0 0 6px rgb(255 222 142 / 35%);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--phone-glow) 65%,transparent),0 0 12px 3px color-mix(in srgb,var(--phone-glow) 68%,transparent),inset 0 0 5px color-mix(in srgb,var(--phone-glow) 40%,transparent);
 }
 @keyframes hh-phone-lift{
-  0%,27%,52%,100%{transform:scale(1)}
-  12%{transform:scale(1.018)}
-  39%{transform:scale(1.011)}
+  0%,55%,100%{transform:scale(1)}
+  22%{transform:scale(1.018)}
 }
 @keyframes hh-phone-ripple{
-  0%,27%,52%,100%{opacity:0;transform:scale(1)}
-  12%{opacity:.58;transform:scale(1.025,1.07)}
-  39%{opacity:.32;transform:scale(1.015,1.04)}
+  0%,55%,100%{opacity:0;transform:scale(1)}
+  22%{opacity:.72;transform:scale(1.035,1.09)}
 }
 @media(prefers-reduced-motion:no-preference){
-  .header-phone{animation:hh-phone-lift 833ms ease-in-out .4s infinite}
-  .header-phone::after{animation:hh-phone-ripple 833ms ease-in-out .4s infinite}
+  .header-phone{animation:hh-phone-lift 1714ms ease-in-out .4s infinite}
+  .header-phone::after{animation:hh-phone-ripple 1714ms ease-in-out .4s infinite}
   .header-phone:focus-visible,.header-phone:active,
   .header-phone:focus-visible::after,.header-phone:active::after,
   body:has(dialog[open]) .header-phone,body:has(dialog[open]) .header-phone::after,
