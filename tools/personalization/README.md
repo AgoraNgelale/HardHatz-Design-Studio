@@ -45,3 +45,16 @@ Secondary is optional; the original gold stays when only one brand color is reli
 ## Logo extraction and learning
 
 See [Logo Lab](LOGO-LAB.md) for private original-asset extraction, OCR, optional vision model scoring, reviewed labels, trainable candidate ranking, and held-out validation.
+
+
+## Batch personalization v2
+
+Stage a reviewed company batch, optionally combining it with a private brand review file keyed by prospect ID:
+
+`python tools/personalization/batch_pipeline.py reviewed-profiles.json --brand-reviews reviewed-brands.json --out /tmp/staged-previews --report /tmp/qa.csv`
+
+Each brand review contains the official `website`, `identity_reviewed: true` and optional `brand_palette` (existing schema) and `brand_style: {"category":"bold","source_url":"https://example.com/","reviewed":true}`. Supported broad typography categories: sans, bold, condensed, serif, italic. These create independent text-only marks, not reconstructed logos or exact font claims. Set a reviewed field to null to remove it; if a logo cannot be recovered, keep the site-theme palette only if it has been reviewed, otherwise keep the master. Brandfetch provider data is never fed into training, permanent assets or this review output by default.
+
+The batch checks domain identity before merging a reviewed brand, validates the draft, isolates invalid/duplicate rows, and writes a private SHA-256/quality/status report with explicit HOLD reasons. The output is staged, not published. Inspect the actual company facts, visuals and mobile interactions before committing only the staged pages you approve. Old staged files are not an approval signal: use the current run report and a fresh output directory. No outbound contact or publishing is performed automatically.
+
+Run `python -m unittest -v test_personalize.py test_batch_pipeline.py test_logo_discovery.py` from this directory.

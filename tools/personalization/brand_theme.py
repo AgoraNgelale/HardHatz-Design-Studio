@@ -24,7 +24,7 @@ def remap(token,target):
     original=expand(token);h,l,s=colorsys.rgb_to_hls(*rgb(original));th,tl,ts=colorsys.rgb_to_hls(*rgb(expand(target)))
     # Match each original color's relative luminance instead of blindly replacing
     # all green/metal shades with one hex. Maintains the original contrast hierarchy.
-    sat=min(.94,max(.07,s*(.85+.3*ts)))
+    sat=min(.94,max(.07,s*(.85+.3*ts))) if ts>=.10 else min(.09,ts*.6)
     desired=lum(rgb(original));lo,hi=0.,1.
     for _ in range(24):
         mid=(lo+hi)/2
@@ -46,3 +46,4 @@ def prepare_styles(root):
         (folder/"brand-styles.css").write_text(make_stylesheet(css))
 if __name__=="__main__":
     prepare_styles(Path(__file__).resolve().parents[2]/"assets/templates")
+

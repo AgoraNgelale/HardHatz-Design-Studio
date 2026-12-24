@@ -50,6 +50,10 @@ def validate(p):
         bp=p["brand_palette"]
         if bp.get("reviewed") is not True or not brand_theme.valid_color(bp.get("primary")) or (bp.get("secondary") and not brand_theme.valid_color(bp.get("secondary"))): raise ValueError("Brand palette needs a reviewed source and valid colors")
         source(bp["source_url"])
+    style=p.get("brand_style")
+    if style is not None:
+        if not isinstance(style,dict) or style.get("reviewed") is not True or style.get("category") not in {"sans","bold","condensed","serif","italic"}: raise ValueError("Brand style needs a reviewed, supported category")
+        source(style["source_url"])
     if p.get("reviews"): raise ValueError("Review reuse requires separate client approval; omit from unsolicited proposals")
 
 def render(p):
@@ -129,9 +133,13 @@ def render(p):
     markup=Template(raw).substitute(values)
     # Original typography and layout, independently branded monogram instead of a copied trademark.
     words=re.findall(r"[A-Za-z0-9]+",p["brand"])
-    initials="".join(w[0].upper() for w in words[:2])
+    # Text-only concept marks: retain distinctive real acronyms, not third-party graphics.
+    first=words[0] if words else ""
+    initials=first.upper() if 2<=len(first)<=4 and (first.isupper() or any(c.isdigit() for c in first)) else "".join(w[0].upper() for w in words[:2])
+    if not initials: initials="HH"
     markup=re.sub(r'(<span class="brand-symbol"[^>]*>)<svg.*?</svg></span>',lambda m:m[1]+f'<span class="hh-initials">{ESC(initials)}</span></span>',markup,flags=re.S)
-    markup=markup.replace('<body>','<body class="hh-prospect">')
+    category=p.get("brand_style",{}).get("category","sans")
+    markup=markup.replace('<body>',f'<body class="hh-prospect hh-brand-{category}">')
     markup=markup.replace('<div class="wrap nav">','<div class="hh-concept-note"><span>Independent concept by HardHatz · Not the official site</span><a href="'+official+'" rel="noopener noreferrer">Official site ↗</a></div><div class="wrap nav">',1)
     # Share master assets rather than duplicate photos and CSS for every prospect.
     rel=f"../../templates/{kind}/"
@@ -142,7 +150,7 @@ def render(p):
         markup=markup.replace(f'href="{rel}styles.css?',f'href="{rel}brand-styles.css?')
         markup=markup.replace("</head>",f"<style>{theme}</style>\n</head>")
         markup=markup.replace('content="#142e28"',f'content="{brand_theme.remap("142e28",bp["primary"])}"',1)
-    markup=markup.replace("</head>",'<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'; base-uri \'none\'"><link rel="stylesheet" href="../proposal.css?v=1">\n</head>')
+    markup=markup.replace("</head>",'<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'; base-uri \'none\'"><link rel="stylesheet" href="../proposal.css?v=2">\n</head>')
     markup=markup.replace('aria-label="Read sample customer reviews"', 'aria-label="Customer reviews"')
     forbidden=("Clearline","Ironfield","Maple Crossing","555-0142","555-0176","Daniel Mercer","Elena Morales","Unused service","tel:")
     if any(x.lower() in markup.lower() for x in forbidden): raise ValueError("Unsafe or placeholder content in proposal")
@@ -181,3 +189,4 @@ if __name__=="__main__":
     parser.add_argument("--report",type=Path,required=True)
     args=parser.parse_args()
     run(args.batch,args.out,args.report)
+
