@@ -14,10 +14,10 @@ class AutoBrandTests(unittest.TestCase):
         self.assertEqual(colors["secondary"],"#EB9121")
     def test_ambiguous_held(self):
         with patch.object(a.ba,"audit",return_value={"status":"candidate_found","website":X["website"],"logo_candidates":[{"score":25}],"page_palette":[{"hex":"#AF0000"}]}):
-            self.assertEqual(a.resolve(X)[1],"needs_brand_review")
+            self.assertEqual(a.resolve(X)[1],"fallback_brand_unclear")
     def test_blocked_and_registry_fallback(self):
         with patch.object(a.ba,"audit",return_value={"status":"blocked_or_unavailable"}) as fn:
-            self.assertEqual(a.resolve(X)[1],"unavailable_brand_review")
+            self.assertEqual(a.resolve(X)[1],"fallback_brand_unavailable")
             self.assertEqual(a.resolve({**X,"reference_kind":"registry"})[1],"no_confirmed_website")
             fn.assert_called_once()
     def test_access_diagnostics_distinguish_denial_and_connection(self):
@@ -34,5 +34,5 @@ class AutoBrandTests(unittest.TestCase):
             fn.assert_not_called()
     def test_registry_candidate_requires_identity(self):
         with patch.object(a.ba,"audit",return_value={"status":"candidate_found","website":X["website"],"identity_match":False}):
-            self.assertEqual(a.resolve({**X,"reference_kind":"registry","_brand_website_candidate":X["website"]})[1],"needs_brand_review")
+            self.assertEqual(a.resolve({**X,"reference_kind":"registry","_brand_website_candidate":X["website"]})[1],"fallback_brand_unclear")
 if __name__=="__main__":unittest.main()

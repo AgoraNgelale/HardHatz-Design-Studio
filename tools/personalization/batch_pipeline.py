@@ -60,8 +60,8 @@ def stage(profiles,reviews,out,report):
                         if review[key] is None: p.pop(key,None)
                         else: p[key]=review[key]
             colors,brand_status,brand_note=resolve_brand(p)
+            if brand_status in {"needs_brand_review","unavailable_brand_review"}:brand_status="fallback_brand_unclear"
             q["brand_status"]=brand_status
-            if brand_status in {"needs_brand_review","unavailable_brand_review"}:raise ValueError(brand_note)
             if colors:p["brand_palette"]=colors
             markup=gen.render(p);qa(markup,p)
             q.update(preview_url=gen.BASE_URL+p["preview_id"]+"/",status="STAGED - human visual and content review",

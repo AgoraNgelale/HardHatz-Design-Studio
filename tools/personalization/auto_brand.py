@@ -9,18 +9,20 @@ def resolve(profile):
     """Return (palette, status, reason). Existing review is authoritative."""
     if profile.get("brand_palette"):
         return profile["brand_palette"], "reviewed_existing", "Previously reviewed company palette"
+    if profile.get("_brand_fallback_reason"):
+        return None,"fallback_brand_unavailable",str(profile["_brand_fallback_reason"])[:200]
     site=profile.get("_brand_website_candidate") or (profile.get("website") if profile.get("reference_kind","website")=="website" else None)
     if not site:
         return None,"no_confirmed_website","No identified company website; template palette used"
     if not site.startswith("https://"):
-        return None,"unavailable_brand_review","Company site lacks a confirmed HTTPS URL; defer branding review"
+        return None,"fallback_brand_unavailable","Company site lacks a confirmed HTTPS URL; use approved palette"
     result=ba.audit({**profile,"website":site})
     if result.get("status")=="blocked_or_unavailable":
-        return None,"unavailable_brand_review","Brand access: "+str(result.get("error") or "unavailable or restricted")[:150]
+        return None,"fallback_brand_unavailable","Brand access: "+str(result.get("error") or "unavailable or restricted")[:150]
     if host(result.get("website",site))!=host(site):
-        return None,"needs_brand_review","Website redirected to a different domain; confirm company identity"
+        return None,"fallback_brand_unclear","Website redirected to a different domain; keep template palette rather than borrowing another brand"
     if profile.get("reference_kind")=="registry" and not result.get("identity_match"):
-        return None,"needs_brand_review","Candidate company website identity not confirmed"
+        return None,"fallback_brand_unclear","Candidate company website identity not confirmed"
     primary=secondary=evidence=None
     top=(result.get("logo_candidates") or [{}])[0]
     logo=[x.get("hex") for x in result.get("logo_palette",[]) if x.get("hex") and ba.useful(x["hex"])]
@@ -49,7 +51,7 @@ def resolve(profile):
             if declared:
                 primary=declared[0];secondary=declared[1] if len(declared)>1 else None;evidence="explicit website brand colors (automatic)"
     if not primary:
-        return None,"needs_brand_review","Site accessible but no reliable brand palette; review instead of guessing"
+        return None,"fallback_brand_unclear","Site accessible but no reliable brand palette; use approved template palette"
     colors={"primary":primary,"source_url":result["website"],"evidence":evidence,"reviewed":True,"selection_method":"automatic_evidence"}
     if secondary:colors["secondary"]=secondary
     return colors,"auto_brand_applied",evidence
