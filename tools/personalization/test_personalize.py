@@ -39,6 +39,21 @@ class TestPipeline(unittest.TestCase):
         markup=p.render(x);self.assertIn("brand-styles.css",markup);self.assertIn("--hh-c-",markup)
         x["brand_palette"]["reviewed"]=False
         with self.assertRaises(ValueError):p.render(x)
+    def test_approved_owner_portrait(self):
+        x=copy.deepcopy(PROFILES[0])
+        x["owner_portrait"]={"approved":True,"name":"Test Owner","filename":"owner-photo.webp","source_url":"https://example.com/about"}
+        markup=p.render(x)
+        self.assertIn('data-hh-owner-approved="true"',markup)
+        self.assertIn('data-hh-owner-name="Test Owner"',markup)
+        self.assertIn('data-hh-owner-portrait="owner-photo.webp"',markup)
+        self.assertIn('data-hh-owner-portrait="owner-photo.webp"',p.seo_pages.generate(markup)["about/index.html"])
+        for change in ({"approved":False},{"filename":"../owner-photo.webp"},{"filename":"https://example.com/photo.jpg"}):
+            y=copy.deepcopy(x); y["owner_portrait"].update(change)
+            with self.assertRaises(ValueError):p.render(y)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); batch=root/"batch.json"; batch.write_text(json.dumps([x]))
+            with self.assertRaises(ValueError):p.run(batch,root/"output",root/"report.csv")
+
     def test_escape(self):
         x=copy.deepcopy(PROFILES[0]);x["brand"]='<script>alert(1)</script>'
         self.assertIn("&lt;script&gt;",p.render(x))

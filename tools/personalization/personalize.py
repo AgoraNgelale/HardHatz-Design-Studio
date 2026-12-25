@@ -56,6 +56,14 @@ def validate(p):
     if style is not None:
         if not isinstance(style,dict) or style.get("reviewed") is not True or style.get("category") not in {"sans","bold","condensed","serif","italic"}: raise ValueError("Brand style needs a reviewed, supported category")
         source(style["source_url"])
+    portrait=p.get("owner_portrait")
+    if portrait is not None:
+        if not isinstance(portrait,dict) or portrait.get("approved") is not True:
+            raise ValueError("Owner portrait requires documented permission")
+        required(portrait.get("name"),"owner name",100)
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,100}\.(?:webp|jpg|jpeg|png)",portrait.get("filename",""),flags=re.I):
+            raise ValueError("Owner portrait must be a local image filename")
+        source(portrait.get("source_url"))
     if p.get("reviews"): raise ValueError("Review reuse requires separate client approval; omit from unsolicited proposals")
 
 def render(p):
@@ -162,7 +170,11 @@ def render(p):
     if not initials: initials="HH"
     markup=re.sub(r'(<span class="brand-symbol"[^>]*>)<svg.*?</svg></span>',lambda m:m[1]+f'<span class="hh-initials">{ESC(initials)}</span></span>',markup,flags=re.S)
     category=p.get("brand_style",{}).get("category","sans")
-    markup=markup.replace('<body>',f'<body class="hh-prospect hh-brand-{category}">')
+    portrait=p.get("owner_portrait")
+    owner_attrs=""
+    if portrait:
+        owner_attrs=f' data-hh-owner-approved="true" data-hh-owner-name="{ESC(portrait["name"])}" data-hh-owner-portrait="{ESC(portrait["filename"])}"'
+    markup=markup.replace('<body>',f'<body class="hh-prospect hh-brand-{category}"{owner_attrs}>')
     markup=markup.replace('<div class="wrap nav">','<div class="hh-concept-note"><span>Independent concept by HardHatz · Not the official site</span><a href="'+official+'" rel="noopener noreferrer">Official site ↗</a></div><div class="wrap nav">',1)
     if p.get("reference_kind") == "registry":
         markup=markup.replace(">Official site ↗</a>"," >Source listing ↗</a>")
@@ -191,6 +203,10 @@ def run(batch, out, report):
         try:
             if p["prospect_id"] in seen or p["preview_id"] in seen: raise ValueError("Duplicate ID")
             markup=render(p)
+            if p.get("owner_portrait"):
+                asset=out/p["preview_id"]/p["owner_portrait"]["filename"]
+                if not asset.is_file() or asset.is_symlink():
+                    raise ValueError("Approved owner portrait must be placed in its own preview folder first")
             seen.update((p["prospect_id"],p["preview_id"]))
             rendered.append((p,markup))
         except (ValueError,KeyError,TypeError) as e: failures.append(f"{p.get('prospect_id','unknown')}: {e}")

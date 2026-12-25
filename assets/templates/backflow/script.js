@@ -1,3 +1,61 @@
+
+/* HardHatz owner portraits: sample art is only for non-live, labeled proposals. */
+(function hhOwnerPortrait(){
+  const body=document.body;
+  if(!body||!body.classList.contains("hh-prospect"))return;
+  const home=document.querySelector("#about .about-grid");
+  const aboutGrid=document.querySelector(".seo-hero-grid");
+  const aboutPage=aboutGrid&&Array.from(aboutGrid.querySelectorAll(".eyebrow")).some(el=>el.textContent.trim()==="ABOUT US");
+  const target=home|| (aboutPage?aboutGrid:null);
+  if(!target||target.querySelector(".hh-owner-figure"))return;
+  const script=document.currentScript;
+  if(!script)return;
+  const demo=(document.querySelector('meta[name="robots"]')?.content||"").toLowerCase().includes("noindex");
+  const name=(body.dataset.hhOwnerName||"").trim();
+  const filename=(body.dataset.hhOwnerPortrait||"").trim();
+  const real=body.dataset.hhOwnerApproved==="true"&&name&&/^[a-z0-9][a-z0-9_-]{0,100}\.(webp|jpg|jpeg|png)$/i.test(filename);
+  if(!real&&!demo)return;
+  const figure=document.createElement("figure");
+  figure.className="hh-owner-figure";
+  const caption=document.createElement("figcaption");
+  const picture=document.createElement(real?"img":"div");
+  picture.className="hh-owner-image";
+  if(real){
+    // Files are approved, local to the individual proposal; no third-party hotlinks.
+    const base=aboutPage?new URL("../",location.href):new URL("./",location.href);
+    picture.src=new URL(filename,base).href;
+    picture.alt="Portrait of "+name;
+    picture.loading=home?"lazy":"eager";
+    picture.decoding="async";
+    caption.textContent=name+" · Owner / operator";
+    picture.addEventListener("error",()=>{
+      figure.remove();
+      if(home)target.classList.remove("hh-owner-layout");
+      else target.classList.remove("with-photo","hh-owner-about-layout");
+    },{once:true});
+  }else{
+    // Stable variant for this business on both the home and About page.
+    const brand=(document.querySelector("header .brand b")?.textContent||document.title).trim();
+    let hash=0;
+    for(const c of brand)hash=(Math.imul(hash,31)+c.codePointAt(0))>>>0;
+    const tile=0+(hash%2);
+    picture.classList.add("hh-owner-tile-"+tile);
+    picture.setAttribute("role","img");
+    picture.setAttribute("aria-label","Illustrative contractor with folded arms, not the actual business owner");
+    caption.textContent="Sample contractor portrait · not the actual owner";
+    const load=()=>picture.classList.add("hh-owner-loaded");
+    if(home&&"IntersectionObserver" in window){
+      const observer=new IntersectionObserver(entries=>{
+        if(entries.some(entry=>entry.isIntersecting)){load();observer.disconnect();}
+      },{rootMargin:"250px"});
+      observer.observe(picture);
+    }else load();
+  }
+  figure.append(picture,caption);
+  if(home){target.classList.add("hh-owner-layout");target.insertBefore(figure,target.firstChild);}
+  else{target.classList.add("with-photo","hh-owner-about-layout");target.append(figure);}
+})();
+
 const dialog=document.querySelector('#booking');
 const form=document.querySelector('#booking-form');
 const success=document.querySelector('#success');
