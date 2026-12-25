@@ -15,3 +15,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python -m unittest discover -s tools/acquisition -p test_auto_drafts.py -v
+      - name: Smoke test live preview checks used by draft automation
+        run: |
+          PYTHONPATH=tools/acquisition python - <<'PY'
+          from auto_drafts import live_qa,PREVIEW_BASE
+          cache=set()
+          examples=[
+              ("superior-septic-pumping-rentals-hh0260","Superior Septic Pumping and Rentals",8),
+              ("best-way-septic-service-35e24827","Best Way Septic Service",9),
+              ("herring-septic-service-2b74f20b","Herring Septic Service",9),
+              ("jim-s-liquid-waste-hauling-7e47723b","Jim's Liquid Waste Hauling LLC",9),
+          ]
+          for slug,company,n in examples:
+              result=live_qa(PREVIEW_BASE+slug+"/",company,cache)
+              assert result["passed"] and result["pages"]==n, result
+              print(slug,result["pages"],"pages passed")
+          PY
