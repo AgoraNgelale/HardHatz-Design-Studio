@@ -27,6 +27,19 @@ class Tests(unittest.TestCase):
                 a=r.cycle(st,CONFIG,True,2,2,2)
                 self.assertEqual(a["summary"]["gap"],0)
                 for fn in (maps,verify,inspect):fn.assert_not_called()
+    def test_registry_qualification_does_not_exclude_missing_sites(self):
+        self.assertEqual(r.initial_registry_status("backflow", "", "info@example.net"), "source_review")
+        self.assertEqual(r.initial_registry_status("septic", "https://example.net", ""), "candidate")
+        self.assertEqual(r.initial_registry_status("septic", "", ""), "source_review")
+        self.assertEqual(r.initial_registry_status("", "https://example.net", "info@example.net"), "expansion_review")
+    def test_export_prioritizes_published_contact_without_dropping_failures(self):
+        with r.Store(self.folder) as st:
+            r.add(st.state,{"company":"Example A","niche":"backflow","status":"source_review"})
+            r.add(st.state,{"company":"Example B","niche":"backflow","status":"source_review","email":"office@example.net","review_note":"Website unavailable; manual review"})
+            r.add(st.state,{"company":"Example C","niche":"septic","status":"source_review","email":"help@example.net"})
+            r.export_review(st)
+            names=[x["company"] for x in json.loads((self.folder/"review-packet.json").read_text())]
+            self.assertEqual(names,["Example B","Example C","Example A"])
     def test_dry_run_no_calls(self):
         with r.Store(self.folder) as st:
             with patch.object(p,"maps_query") as maps:

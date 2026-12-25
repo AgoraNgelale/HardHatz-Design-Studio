@@ -79,6 +79,14 @@ def stats(state,target=DEFAULT_TARGET):
             "in_process":sum(counts[k] for k in WORK),"queued_queries":len(state["queries"])}
 def csvrows(path):
     with path.open(encoding="utf-8-sig",newline="") as f:return list(csv.DictReader(f))
+def initial_registry_status(n,site,email):
+    """A preliminary niche/ownership label or site quality is not a rejection.
+    Business identity, service relevance and a published contact still require review.
+    Other trades remain visible for template expansion.
+    """
+    if n not in NICHES:return "expansion_review"
+    return "candidate" if site and not email else "source_review"
+
 def seed(state,folder):
     """Import active pilot first; do not treat prior raw records as permission to email."""
     folder=Path(folder)
@@ -99,11 +107,11 @@ def seed(state,folder):
                            "prior_verification":v,"prior_verification_date":"2026-12-24"})]+=1
     for x in csvrows(raw):
         n=niche(x["niche"])
-        fit=x["business_fit"]=="Core service match" and n in NICHES
+        status=initial_registry_status(n,x["published_website"],x["published_business_contact_email"])
         summary[add(state,{"legacy_id":x["prospect_id"],"company":x["company"],"niche":n,"city":x["city"],"state":x["state"],
                            "phone":x["public_business_phone"],"email":x["published_business_contact_email"],"website":x["published_website"],
                            "source":x["source_url"],"source_record":x["source_record"],"source_type":x["registry_status"],
-                           "status":"candidate" if fit and x["published_website"] else "source_review" if fit else "hold_fit","priority":x["priority"]})]+=1
+                           "status":status,"priority":x["priority"],"preliminary_fit":x["business_fit"]})]+=1
     for x in csvrows(maps):
         n=niche(x["niche"])
         summary[add(state,{"legacy_id":"MAP-"+x["place_id"],"place_id":x["place_id"],"company":x["company"],"niche":n,"city":x["city"],"state":x["state"],
@@ -264,8 +272,14 @@ def export_review(store,limit=100):
                      "source":r.get("source"),"website":r.get("website"),"existing_email_candidate":r.get("email"),
                      "site_evidence":r.get("site_evidence"),"profile_suggestion":suggested_profile(r),"approved":False,
                      "identity_reviewed":False,"relevant_business":False,"public_business_contact_reviewed":False})
-    # Start with candidates that have actual official-site evidence, then the remaining registry records.
-    rows.sort(key=lambda x:not bool(x.get("site_evidence")))
+    # Existing website evidence and published email candidates are efficient to review.
+    # A failed fetch is not a disqualification or proof that the website is broken.
+    def review_order(x):
+        row=by_id(store.state,x["id"])
+        return (not bool(x.get("site_evidence")),
+                not str(row.get("review_note","")).startswith("Website unavailable"),
+                not bool(x.get("existing_email_candidate")))
+    rows.sort(key=review_order)
     out=store.dir/"review-packet.json";out.write_text(json.dumps(rows[:limit],indent=2))
     return {"review_candidates":len(rows[:limit]),"file":str(out)}
 def lifecycle(store,items):

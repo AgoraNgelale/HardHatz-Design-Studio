@@ -16,8 +16,11 @@ existing Monday wave remains separate.
    buy lists. Extract published business-contact candidates with exact source URLs and literal
    service evidence. A blank Maps website does not mean the company has no website.
 4. Review packet: confirm company identity, relevance, service facts, contact source and
-   accurate copy. Broad but real business prospects are welcome. No subjective "bad website"
-   filter is required. An uncertain match or source remains on hold.
+   accurate copy. Include real target and related service businesses regardless of website quality or absence.
+   Preliminary ownership/fit labels are review work, not disqualifiers. Prioritize public email
+   candidates and failed website fetches for source review; a fetch failure alone does not prove
+   the site is broken. Verify actual business identity and the published contact before checking.
+   Other trades remain in expansion_review until a suitable template is mapped.
 5. Bulko: check marketing suppression first, then verify the approved published business
    address. Only valid addresses proceed; unknown, catch-all, invalid and suppressed are held.
    Recheck current suppressions before actual sending in Bulko. No campaign-launch endpoint.
