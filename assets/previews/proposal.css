@@ -40,7 +40,7 @@
 /* Owner / operator imagery: consistent with the existing premium preview cards. */
 .hh-prospect .hh-owner-figure{min-width:0;margin:0;border:1px solid #cbd4ce;border-radius:22px;overflow:hidden;background:#fff;color:#26372e;box-shadow:0 3px 0 #00000012,0 16px 40px -24px #0007;align-self:center}
 .hh-prospect .hh-owner-image{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:center;background-color:#e1e7e2;background-size:200% 200%;background-repeat:no-repeat}
-.hh-prospect .hh-owner-image.hh-owner-loaded{background-image:url("../templates/shared/owner-portraits.png")}
+.hh-prospect .hh-owner-image.hh-owner-loaded{background-image:url("../templates/shared/owner-portraits.webp")}
 .hh-prospect .hh-owner-tile-0{background-position:left top}.hh-prospect .hh-owner-tile-1{background-position:right top}
 .hh-prospect .hh-owner-tile-2{background-position:left bottom}.hh-prospect .hh-owner-tile-3{background-position:right bottom}
 .hh-prospect .hh-owner-figure figcaption{font-size:12px;font-weight:650;line-height:1.45;padding:12px 17px;color:#37453d;letter-spacing:.005em}

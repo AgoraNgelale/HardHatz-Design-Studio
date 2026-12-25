@@ -181,13 +181,14 @@ def render(p):
     # Share master assets rather than duplicate photos and CSS for every prospect.
     rel=f"../../templates/{kind}/"
     markup=markup.replace('href="styles.css?',f'href="{rel}styles.css?').replace('src="script.js?',f'src="{rel}script.js?').replace('src="assets/hero.webp"',f'src="{rel}assets/hero.webp"')
+    markup=re.sub(r'(src="[^"]*/script\.js\?v=[^"]+)"',r'\1-portrait-3"',markup)
     if p.get("brand_palette"):
         bp=p["brand_palette"];css=(TEMPLATES/kind/"styles.css").read_text()
         theme=brand_theme.theme_vars(css,bp["primary"],bp.get("secondary"))
         markup=markup.replace(f'href="{rel}styles.css?',f'href="{rel}brand-styles.css?')
         markup=markup.replace("</head>",f"<style>{theme}</style>\n</head>")
         markup=markup.replace('content="#142e28"',f'content="{brand_theme.remap("142e28",bp["primary"])}"',1)
-    markup=markup.replace("</head>",'<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'; base-uri \'none\'"><link rel="stylesheet" href="../proposal.css?v=2">\n</head>')
+    markup=markup.replace("</head>",'<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'; base-uri \'none\'"><link rel="stylesheet" href="../proposal.css?v=3">\n</head>')
     markup=markup.replace('aria-label="Read sample customer reviews"', 'aria-label="Customer reviews"')
     forbidden=("Clearline","Ironfield","Maple Crossing","555-0142","555-0176","Daniel Mercer","Elena Morales","Unused service","tel:")
     if any(x.lower() in markup.lower() for x in forbidden): raise ValueError("Unsafe or placeholder content in proposal")
