@@ -3,7 +3,7 @@
 (function hhOwnerPortrait(){
   const body=document.body;
   if(!body||!body.classList.contains("hh-prospect"))return;
-  const home=document.querySelector("#about .about-grid");
+  const home=document.querySelector(".hero .hero-visual");
   const aboutGrid=document.querySelector(".seo-hero-grid");
   const aboutPage=aboutGrid&&Array.from(aboutGrid.querySelectorAll(".eyebrow")).some(el=>el.textContent.trim()==="ABOUT US");
   const target=home|| (aboutPage?aboutGrid:null);
@@ -16,7 +16,7 @@
   const real=body.dataset.hhOwnerApproved==="true"&&name&&/^[a-z0-9][a-z0-9_-]{0,100}\.(webp|jpg|jpeg|png)$/i.test(filename);
   if(!real&&!demo)return;
   const figure=document.createElement("figure");
-  figure.className="hh-owner-figure";
+  figure.className="hh-owner-figure"+(home?" hh-hero-owner":"");
   const caption=document.createElement("figcaption");
   const picture=document.createElement(real?"img":"div");
   picture.className="hh-owner-image";
@@ -25,12 +25,12 @@
     const base=aboutPage?new URL("../",location.href):new URL("./",location.href);
     picture.src=new URL(filename,base).href;
     picture.alt="Portrait of "+name;
-    picture.loading=home?"lazy":"eager";
+    picture.loading="eager";
     picture.decoding="async";
     caption.textContent=name+" · Owner / operator";
     picture.addEventListener("error",()=>{
       figure.remove();
-      if(home)target.classList.remove("hh-owner-layout");
+      if(home)target.classList.remove("hh-has-hero-owner");
       else target.classList.remove("with-photo","hh-owner-about-layout");
     },{once:true});
   }else{
@@ -42,7 +42,7 @@
     picture.classList.add("hh-owner-tile-"+tile);
     picture.setAttribute("role","img");
     picture.setAttribute("aria-label","Illustrative contractor with folded arms, not the actual business owner");
-    caption.textContent="Sample contractor portrait · not the actual owner";
+    caption.textContent=home?"Sample portrait · not the owner":"Sample contractor portrait · not the actual owner";
     const load=()=>picture.classList.add("hh-owner-loaded");
     if(home&&"IntersectionObserver" in window){
       const observer=new IntersectionObserver(entries=>{
@@ -52,7 +52,7 @@
     }else load();
   }
   figure.append(picture,caption);
-  if(home){target.classList.add("hh-owner-layout");target.insertBefore(figure,target.firstChild);}
+  if(home){target.classList.add("hh-has-hero-owner");target.append(figure);}
   else{target.classList.add("with-photo","hh-owner-about-layout");target.append(figure);}
 })();
 

@@ -44,15 +44,20 @@
 .hh-prospect .hh-owner-tile-0{background-position:left top}.hh-prospect .hh-owner-tile-1{background-position:right top}
 .hh-prospect .hh-owner-tile-2{background-position:left bottom}.hh-prospect .hh-owner-tile-3{background-position:right bottom}
 .hh-prospect .hh-owner-figure figcaption{font-size:12px;font-weight:650;line-height:1.45;padding:12px 17px;color:#37453d;letter-spacing:.005em}
-.hh-prospect .about-grid.hh-owner-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center}
-.hh-prospect .hh-owner-layout>.hh-owner-figure{grid-column:1;grid-row:1}
-.hh-prospect .hh-owner-layout>.about-copy{grid-column:2;grid-row:1;min-width:0}
-.hh-prospect .hh-owner-layout>.about-panel{grid-column:1/-1;grid-row:2}
 .hh-prospect .seo-hero-grid.hh-owner-about-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center}
 @media(max-width:760px){
-.hh-prospect .about-grid.hh-owner-layout,.hh-prospect .seo-hero-grid.hh-owner-about-layout{grid-template-columns:minmax(0,1fr);gap:22px}
-.hh-prospect .hh-owner-layout>.hh-owner-figure{grid-column:1;grid-row:1}
-.hh-prospect .hh-owner-layout>.about-copy{grid-column:1;grid-row:2}
-.hh-prospect .hh-owner-layout>.about-panel{grid-column:1;grid-row:3}
+.hh-prospect .seo-hero-grid.hh-owner-about-layout{grid-template-columns:minmax(0,1fr);gap:22px}
 .hh-prospect .hh-owner-figure{border-radius:17px}
 }
+
+/* A portrait layered over the existing service photo, not replacing it. */
+.hh-prospect .hero-visual.hh-has-hero-owner{isolation:isolate;overflow:visible}
+.hh-prospect .hero-visual .hh-hero-owner{position:absolute;z-index:5;right:-15px;top:14px;width:clamp(176px,46%,274px);margin:0;border:3px solid #fff;border-radius:19px;box-shadow:0 20px 48px #0b18295e,0 3px 9px #0004;transition:transform .28s ease}
+.hh-prospect .hero-visual .hh-hero-owner .hh-owner-image{width:100%;height:auto;aspect-ratio:3/2;border:0;border-radius:0;box-shadow:none;scale:1;object-position:center}
+.hh-prospect .hero-visual .hh-hero-owner figcaption{padding:7px 10px;font-size:11px;line-height:1.35;background:white;color:#35433c}
+@media(hover:hover) and (pointer:fine){.hh-prospect .hero-visual .hh-hero-owner:hover{transform:translateY(-5px)}}
+@media(max-width:760px){
+.hh-prospect .hero-visual .hh-hero-owner{right:-6px;top:-8px;width:min(50%,196px);min-width:128px;border-width:2px;border-radius:13px;box-shadow:0 12px 24px #0b18295c,0 2px 6px #0003}
+.hh-prospect .hero-visual .hh-hero-owner figcaption{font-size:11px;padding:6px 7px}
+}
+@media(prefers-reduced-motion:reduce){.hh-prospect .hero-visual .hh-hero-owner{transition:none}.hh-prospect .hero-visual .hh-hero-owner:hover{transform:none}}
