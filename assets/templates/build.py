@@ -6,6 +6,7 @@ from string import Template
 from urllib.parse import urlsplit
 import seo_pages
 import backflow_media
+import service_phone
 ROOT=Path(__file__).resolve().parent
 def proof_section(cfg):
     def esc(v): return html.escape(str(v), quote=True)
@@ -91,6 +92,7 @@ def build(config_path, output):
     values.update(phone_parts(cfg, values))
     markup=Template((ROOT/"layout.html").read_text()).substitute(values)
     if kind=="backflow": markup=backflow_media.apply_home(markup,cfg["brand"],master=True)
+    markup=service_phone.apply(markup)
     output.parent.mkdir(parents=True,exist_ok=True)
     seo_pages.write(markup,output.parent)
     files=["styles.css","script.js","assets/hero.webp","assets/service-photos.webp","assets/community.webp"]

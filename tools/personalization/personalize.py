@@ -13,6 +13,7 @@ import build as master
 import seo_pages
 import brand_theme
 import backflow_media
+import service_phone
 
 BASE_URL = "https://agorangelale.github.io/HardHatz-Design-Studio/assets/previews/"
 ESC = lambda x: html.escape(str(x), quote=True)
@@ -196,6 +197,7 @@ def render(p):
     if markup.count('class="service-card')!=len(p["services"]): raise ValueError("Service card count differs")
     if "noindex,nofollow" not in markup or "Not the official site" not in markup: raise ValueError("Missing draft protections")
     if kind=="backflow": markup=backflow_media.apply_home(markup,p["brand"])
+    markup=service_phone.apply(markup)
     return seo_pages.generate(markup)["index.html"]
 
 def run(batch, out, report):

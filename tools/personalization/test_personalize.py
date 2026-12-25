@@ -1,4 +1,4 @@
-import copy, json, tempfile, unittest
+import copy, json, re, tempfile, unittest
 from pathlib import Path
 from html.parser import HTMLParser
 import personalize as p
@@ -30,6 +30,21 @@ class TestPipeline(unittest.TestCase):
                 self.assertFalse(any(v.startswith("tel:") for v in h.links))
                 self.assertTrue(all(f.get("method")=="dialog" for f in h.forms))
                 self.assertTrue(all(x.startswith("../../templates/") for x in h.scripts))
+    def test_service_phone_ctas(self):
+        profile=copy.deepcopy(PROFILES[0])
+        profile["phone"]={"tel":"+15552345678","display":"(555) 234-5678","source_url":"https://example.com/"}
+        markup=p.render(profile)
+        cards=re.findall(r'<article class="service-card[^"]*">.*?</article>',markup,re.S)
+        for card in cards:
+            self.assertEqual(card.count('class="service-phone"'),1)
+            self.assertIn('class="service-phone" data-demo-phone',card)
+            self.assertLess(card.index('class="service-phone"'),card.index('class="text-btn" data-book'))
+            self.assertIn('(555) 234-5678',card)
+        self.assertNotIn('tel:', markup)
+        self.assertEqual(p.service_phone.apply(markup),markup)
+        del profile["phone"]
+        self.assertNotIn('class="service-phone"',p.render(profile))
+
     def test_service_photo_selection(self):
         profile=copy.deepcopy(PROFILES[0])
         markup=p.render(profile)
