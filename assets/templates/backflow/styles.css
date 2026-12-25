@@ -752,3 +752,13 @@ dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-a
 .service-card.featured a.seo-card-link,.service-card.featured a.seo-card-link:hover,.service-card.featured a.seo-card-link:focus-visible{color:#fff}
 .service-card a.seo-card-link:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
 .service-card a.seo-card-link>span[aria-hidden="true"]{font-size:0;display:inline-block;flex:none;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-left:1px}
+
+/* Distinct backflow service photography (5–12), matched to each service. */
+.service-photo.photo-5{background-image:url("assets/service-photo-5.webp");background-size:cover;background-position:center}
+.service-photo.photo-6{background-image:url("assets/service-photo-6.webp");background-size:cover;background-position:center}
+.service-photo.photo-7{background-image:url("assets/service-photo-7.webp");background-size:cover;background-position:center}
+.service-photo.photo-8{background-image:url("assets/service-photo-8.webp");background-size:cover;background-position:center}
+.service-photo.photo-9{background-image:url("assets/service-photo-9.webp");background-size:cover;background-position:center}
+.service-photo.photo-10{background-image:url("assets/service-photo-10.webp");background-size:cover;background-position:center}
+.service-photo.photo-11{background-image:url("assets/service-photo-11.webp");background-size:cover;background-position:center}
+.service-photo.photo-12{background-image:url("assets/service-photo-12.webp");background-size:cover;background-position:center}

@@ -12,6 +12,7 @@ sys.path.insert(0, str(TEMPLATES))
 import build as master
 import seo_pages
 import brand_theme
+import backflow_media
 
 BASE_URL = "https://agorangelale.github.io/HardHatz-Design-Studio/assets/previews/"
 ESC = lambda x: html.escape(str(x), quote=True)
@@ -40,7 +41,7 @@ def validate(p):
     if not 1 <= len(p["services"]) <= 3: raise ValueError("Provide 1–3 sourced services")
     for s in p["services"]:
         required(s["name"],"service name",75); required(s["description"],"service description",230);source(s["source"])
-        if s.get("photo_slot",1) not in (1,2,3): raise ValueError("Invalid photo slot")
+        if s.get("photo_slot",1) not in (tuple(backflow_media.ALTS) if p["template"]=="backflow" else (1,2,3)): raise ValueError("Invalid photo slot")
     if "phone" in p:
         if not re.fullmatch(r"\+1\d{10}",p["phone"]["tel"]): raise ValueError("Invalid US phone")
         if re.sub(r"\D","",p["phone"]["display"]) != p["phone"]["tel"][2:]: raise ValueError("Phone display does not match digits")
@@ -194,6 +195,7 @@ def render(p):
     if any(x.lower() in markup.lower() for x in forbidden): raise ValueError("Unsafe or placeholder content in proposal")
     if markup.count('class="service-card')!=len(p["services"]): raise ValueError("Service card count differs")
     if "noindex,nofollow" not in markup or "Not the official site" not in markup: raise ValueError("Missing draft protections")
+    if kind=="backflow": markup=backflow_media.apply_home(markup,p["brand"])
     return seo_pages.generate(markup)["index.html"]
 
 def run(batch, out, report):

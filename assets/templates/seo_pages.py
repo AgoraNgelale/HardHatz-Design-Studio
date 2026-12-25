@@ -36,7 +36,7 @@ def extract(markup):
         path=slug(name); base=path; n=2
         while path in taken: path=f"{base}-{n}"; n+=1
         taken.add(path)
-        slot=first(r'service-photo photo-([1234])',c,str(i))
+        slot=first(r'service-photo photo-(\d+)',c,str(i))
         alt=plain(first(r'aria-label="([^"]+)"',c,"Illustrative service image"))
         services.append(dict(name=name,description=desc,slug=path,slot=slot,alt=alt))
     if not services: raise ValueError("Missing services")

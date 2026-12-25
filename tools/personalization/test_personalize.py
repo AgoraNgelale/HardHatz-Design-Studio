@@ -30,6 +30,20 @@ class TestPipeline(unittest.TestCase):
                 self.assertFalse(any(v.startswith("tel:") for v in h.links))
                 self.assertTrue(all(f.get("method")=="dialog" for f in h.forms))
                 self.assertTrue(all(x.startswith("../../templates/") for x in h.scripts))
+    def test_service_photo_selection(self):
+        profile=copy.deepcopy(PROFILES[0])
+        markup=p.render(profile)
+        data=p.seo_pages.extract(markup)
+        self.assertEqual([svc["slot"] for svc in data["services"]],["5","6","7"])
+        pages=p.seo_pages.generate(markup)
+        for svc in data["services"]:
+            detail=pages["services/"+svc["slug"]+"/index.html"]
+            self.assertIn('seo-photo service-photo photo-'+svc["slot"]+'"',detail)
+            self.assertIn(p.ESC(svc["alt"]),detail)
+        self.assertEqual(p.render(profile),markup)
+        self.assertNotIn("service-photos-2",p.render(PROFILES[2]))
+        self.assertIn("service-photos-2",markup)
+
     def test_rejects_unsafe(self):
         for key,val in [("preview_id","../../escape"),("website","javascript:alert(1)"),("services",[]),("reviews",[{}])]:
             x=copy.deepcopy(PROFILES[0]);x[key]=val

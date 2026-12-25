@@ -15,7 +15,8 @@ A profile is a **reviewed content input**, not an automated crawler. The generat
 
 ## Design and data guardrails
 
-- Masters are unchanged; shared assets are loaded from the two master directories. Each preview uses the company's real name, sourced local copy, real service list (1–3 actual services), monogram and phone if verified. Service photos are industry illustrations, not the company's actual work.
+- Shared design and photo assets are loaded from the two master directories. Each preview uses the company's real name, sourced local copy, real service list (1–3 actual services), monogram and phone if verified. Service photos are industry illustrations, not the company's actual work.
+- Backflow service cards and detail pages select matching photo subjects automatically: home, commercial, irrigation, drainage, general testing, repair, installation, and multiple-device inspections. Generic test/repair/install photos rotate deterministically across businesses. Each preview clearly labels all stock photography as illustrative. Septic imagery is unchanged.
 - No invented reviews, ratings, promises, staff, credentials, client projects or copied logo. A company-supplied logo or real photography can be added after the necessary permissions; do not hotlink or scrape protected content.
 - Small persistent independent-concept label and official site link, noindex/nofollow, no navigation pretending to be official. Draft forms are local-only, phone clicks open a preview dialog; CSP blocks outbound form submission and network requests.
 - Don't commit emails, personal data, private prospect queues, or commercial footer addresses. Keep reviewed input batches and reports private. No public index of the previews; Pages URLs are nonetheless public, not access-controlled.
