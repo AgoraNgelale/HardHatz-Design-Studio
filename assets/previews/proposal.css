@@ -1,6 +1,6 @@
 /* Independent proposals inherit the approved master styles. */
-.hh-concept-note{background:#193a30;color:#fdf6e9;font-size:10px;font-weight:600;padding:6px 15px;display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.4;text-align:center}
-.hh-concept-note a{color:#f7d39d;text-decoration:underline;white-space:nowrap}
+.hh-concept-note{background:var(--deep,#193a30);color:#fdf6e9;font-size:10px;font-weight:600;padding:6px 15px;display:flex;align-items:center;justify-content:center;gap:12px;line-height:1.4;text-align:center}
+.hh-concept-note a{color:var(--copper,#f7d39d);text-decoration:underline;white-space:nowrap}
 .hh-prospect .brand{min-width:0;max-width:280px;flex-shrink:1}
 .hh-prospect .brand>span:last-child{min-width:0}
 .hh-prospect .brand b{white-space:normal;overflow-wrap:anywhere;line-height:1.12;font-size:clamp(13px,1.25vw,18px)}
