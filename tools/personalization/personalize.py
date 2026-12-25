@@ -188,7 +188,7 @@ def render(p):
         markup=markup.replace(f'href="{rel}styles.css?',f'href="{rel}brand-styles.css?')
         markup=markup.replace("</head>",f"<style>{theme}</style>\n</head>")
         markup=markup.replace('content="#142e28"',f'content="{brand_theme.remap("142e28",bp["primary"])}"',1)
-    markup=markup.replace("</head>",'<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'; base-uri \'none\'"><link rel="stylesheet" href="../proposal.css?v=4">\n</head>')
+    markup=markup.replace("</head>",'<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'; base-uri \'none\'"><link rel="stylesheet" href="../proposal.css?v=5">\n</head>')
     markup=markup.replace('aria-label="Read sample customer reviews"', 'aria-label="Customer reviews"')
     forbidden=("Clearline","Ironfield","Maple Crossing","555-0142","555-0176","Daniel Mercer","Elena Morales","Unused service","tel:")
     if any(x.lower() in markup.lower() for x in forbidden): raise ValueError("Unsafe or placeholder content in proposal")
