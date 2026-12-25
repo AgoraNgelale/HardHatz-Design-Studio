@@ -1,0 +1,17 @@
+name: Test automated outreach drafts
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/acquisition/auto_drafts.py'
+      - 'tools/acquisition/test_auto_drafts.py'
+      - '.github/workflows/draft-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s tools/acquisition -p test_auto_drafts.py -v
