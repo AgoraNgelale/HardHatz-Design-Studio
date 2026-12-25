@@ -50,9 +50,10 @@ def robots_allowed(url):
 
 class Page(HTMLParser):
     def __init__(self):
-        super().__init__(convert_charrefs=True);self.images=[];self.styles=[];self.style_urls=[];self.theme=[];self.jsonld=[];self.capture=None;self.header=0;self.icons=[]
+        super().__init__(convert_charrefs=True);self.images=[];self.styles=[];self.style_urls=[];self.theme=[];self.jsonld=[];self.capture=None;self.header=0;self.icons=[];self.title=[];self.in_title=False
     def handle_starttag(self,tag,attrs):
         d=dict(attrs)
+        if tag=="title":self.in_title=True
         if tag in ("header","nav"):self.header+=1
         if tag=="style":self.capture="style"
         if tag=="script" and d.get("type")=="application/ld+json":self.capture="json"
@@ -65,9 +66,11 @@ class Page(HTMLParser):
             self.images.append((dict(d),self.header>0))
         if d.get("style"):self.styles.append(d["style"])
     def handle_endtag(self,tag):
+        if tag=="title":self.in_title=False
         if tag in ("header","nav"):self.header=max(0,self.header-1)
         if tag in ("style","script"):self.capture=None
     def handle_data(self,data):
+        if self.in_title:self.title.append(data)
         if self.capture=="style":self.styles.append(data)
         if self.capture=="json":self.jsonld.append(data)
 
@@ -186,6 +189,25 @@ def audit(profile):
         if ctype not in ("text/html","application/xhtml+xml"):raise ValueError("Homepage is not HTML")
         page=Page();decoded=data.decode("utf-8","replace");page.feed(decoded);out["site_theme"]=wix_theme(decoded)
         out["website"]=base;out["logo_candidates"]=candidates(page,base,profile["brand"])
+        stop={"backflow","testing","septic","service","services","pumping","plumbing","llc","inc","co","company","the","and"}
+        words=[w for w in re.findall(r"[a-z0-9]+",profile["brand"].lower()) if len(w)>=3 and w not in stop]
+        title=" ".join(page.title).lower()
+        out["identity_match"]=bool(words and all(w in title for w in words))
+        # Enhanced detector covers inline SVG, lazy-loaded images and text logos.
+        try:
+            import logo_discovery as ld
+            advanced,embedded,_=ld.detect(data,base,profile["brand"])
+            if advanced and advanced[0]["score"]>=85:
+                winner=advanced[0]
+                if winner.get("kind")=="embedded":
+                    asset=embedded[winner["url"]]
+                    colors=logo_colors(asset["bytes"],asset["media_type"])
+                    if colors:
+                        out["logo_candidates"].insert(0,{**winner,"image_verified":True})
+                        out["logo_palette"]=colors
+                elif not out["logo_candidates"] or winner["score"]>=out["logo_candidates"][0]["score"]:
+                    out["logo_candidates"].insert(0,winner)
+        except (ImportError,ValueError,KeyError,TypeError):pass
         # Keep a few additional public site images as unlabelled hard-negative candidates.
         known={c["url"] for c in out["logo_candidates"]};negatives=[]
         for d,head in page.images[:12]:
@@ -197,14 +219,16 @@ def audit(profile):
             if len(negatives)==3:break
         out["training_candidates"]=negatives
         out["favicon_candidates"]=[clean_url(base,u) for u in page.icons[:3] if clean_url(base,u)]
-        scores=collections.Counter()
+        scores=collections.Counter();declared=collections.Counter()
         def score(text,weight):
             for col in raw_colors(text):
                 if useful(col):scores[col]+=weight
             # Explicit primary/brand/accent custom variables carry stronger evidence.
             for match in re.finditer(r"--[\w-]*(?:primary|brand|accent)[\w-]*\s*:\s*([^;}]+)",text,re.I):
                 for c in raw_colors(match[1]):
-                    if useful(c):scores[c]+=weight*8
+                    if useful(c):
+                        scores[c]+=weight*8
+                        declared[c]+=weight*8
         for theme in page.theme:score(theme,15)
         for inline in page.styles:score(inline,2)
         out["color_sources"].append(base)
@@ -220,8 +244,9 @@ def audit(profile):
                 css,final,ctype=fetch(url,"text/css,*/*;q=0.1");score(css.decode("utf-8","replace"),1);out["color_sources"].append(final)
             except Exception:continue
         out["page_palette"]=palette(scores)
+        out["declared_colors"]=[x["hex"] for x in palette(declared,2)]
         # Logos are inspected only in memory; URLs/colors retained, no logo copied to GitHub.
-        if out["logo_candidates"]:
+        if out["logo_candidates"] and not out["logo_palette"]:
             top=out["logo_candidates"][0]
             try:
                 if robots_allowed(top["url"]):

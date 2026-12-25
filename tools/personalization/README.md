@@ -4,7 +4,7 @@ Generates individual, non-live prospect site concepts from the approved Backflow
 
 ## Production workflow
 
-1. Qualify businesses with an outdated, incomplete, or difficult-to-use website; use the acquisition queue's stable HH prospect ID.
+1. Qualify apparently local, independent backflow or septic businesses with a publicly listed business email, regardless of website quality; use the stable HH prospect ID.
 2. Verify company identity, actual services, location and public business telephone against the official site or authority. Read the source, don't treat an email domain or a registry listing as a complete business profile.
 3. Make a JSON array of profiles following the input example (one to three services, each with a source; source-linked business facts, a unique preview ID, and research date).
 4. Run `python tools/personalization/personalize.py batch.json --report /tmp/preview-report.csv`. Output: `assets/previews/<preview_id>/index.html` and a private CSV with links joined by prospect ID.
@@ -33,9 +33,11 @@ Tests cover actual service card count, safe form, no live call, URL escaping, so
 
 Keep the proposal static. For signed clients, connect domain and approved GoHighLevel forms / contact routing, then test lead intake, pipeline, missed-call handling, reminders and any enabled workflows. Do not turn on outreach or lead delivery from these draft pages. GHL's snapshots and custom values can speed repeatable onboarding without provisioning a sub-account for each cold prospect.
 
-## Brand audit (optional)
+## Brand audit (required in batch preview generation)
 
 `python tools/personalization/brand_audit.py batch.json --out /tmp/brand-audit.json`
+
+The batch pipeline automatically audits any confirmed accessible company site before rendering. A previously reviewed palette is reused. Strong logo palette or declared site-theme evidence is applied automatically; an accessible site with ambiguous brand evidence is held for a focused brand review instead of silently choosing default colors. Unavailable or unidentified sites use an explicitly reported template fallback. Registry pages themselves are never treated as the company brand. Actual logo image reuse remains subject to authorization; an independent text mark is used in public concepts. The optional standalone audit is also useful for troubleshooting.
 
 The audit discovers logo candidate URLs, logo pixel palettes (Pillow is optional), page CSS color candidates and Wix site's declared theme palette. It checks robots rules, uses limited requests and does not retry blocked sites. It does not establish logo ownership or permission, and site-builder defaults/first-image candidates can be misleading.
 

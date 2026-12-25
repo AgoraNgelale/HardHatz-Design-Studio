@@ -1,8 +1,10 @@
-import copy,json,tempfile,unittest
+import copy,json,tempfile,unittest,sys
 from pathlib import Path
 from unittest.mock import patch
 import refill as r
 import providers as p
+sys.path.insert(0,str(r.ROOT/"tools"/"personalization"))
+import batch_pipeline
 
 CONFIG={"target":300,"markets":["Sample,California,United States"],"daily_maps_cap":2,"daily_verification_cap":2,"max_sites_per_run":2}
 def sample(id,**kwargs):
@@ -79,7 +81,7 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):r.review(st,[{**review,"public_business_contact_reviewed":False}])
             with self.assertRaises(ValueError):r.review(st,[{**review,"certification_reviewed":False}])
             r.review(st,[review])
-            with patch.object(p,"bulko_verify",return_value="valid"):
+            with patch.object(p,"bulko_verify",return_value="valid"),patch.object(batch_pipeline,"resolve_brand",return_value=(None,"no_confirmed_website","Synthetic test")):
                 a=r.cycle(st,CONFIG,True,0,1,0)
             self.assertEqual(a["results"]["staged"],1)
             self.assertEqual(row["status"],"staged")
@@ -101,7 +103,7 @@ class Tests(unittest.TestCase):
                     "independent_business_reviewed":True,"certification_reviewed":True,"ownership_source":"https://example.net/about","certification_source":"https://example.gov/registry"}
             r.review(st,[review])
             self.assertEqual(row["status"],"verified")
-            with patch.object(p,"bulko_verify") as verify:
+            with patch.object(p,"bulko_verify") as verify,patch.object(batch_pipeline,"resolve_brand",return_value=(None,"no_confirmed_website","Synthetic test")):
                 r.cycle(st,CONFIG,True,0,1,0)
                 verify.assert_not_called()
     def test_practical_qualification_accepts_public_roster_without_current_license_claim(self):

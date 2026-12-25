@@ -1,0 +1,29 @@
+import unittest
+from unittest.mock import patch
+import auto_brand as a
+X={"prospect_id":"HH-8000","brand":"Sample Septic","website":"https://sample.example/"}
+class AutoBrandTests(unittest.TestCase):
+    def test_logo_palette(self):
+        audit={"status":"candidate_found","website":X["website"],"logo_candidates":[{"score":95,"image_verified":True}],"logo_palette":[{"hex":"#1368AB"},{"hex":"#EB9121"}]}
+        with patch.object(a.ba,"audit",return_value=audit) as extract:
+            colors,status,_=a.resolve(X)
+        extract.assert_called_once()
+        self.assertEqual(status,"auto_brand_applied")
+        self.assertEqual(colors["primary"],"#1368AB")
+        self.assertEqual(colors["secondary"],"#EB9121")
+    def test_ambiguous_held(self):
+        with patch.object(a.ba,"audit",return_value={"status":"candidate_found","website":X["website"],"logo_candidates":[{"score":25}],"page_palette":[{"hex":"#AF0000"}]}):
+            self.assertEqual(a.resolve(X)[1],"needs_brand_review")
+    def test_blocked_and_registry_fallback(self):
+        with patch.object(a.ba,"audit",return_value={"status":"blocked_or_unavailable"}) as fn:
+            self.assertEqual(a.resolve(X)[1],"unavailable_fallback")
+            self.assertEqual(a.resolve({**X,"reference_kind":"registry"})[1],"no_confirmed_website")
+            fn.assert_called_once()
+    def test_existing_review_kept(self):
+        with patch.object(a.ba,"audit") as fn:
+            self.assertEqual(a.resolve({**X,"brand_palette":{"primary":"#1368AB","reviewed":True}})[1],"reviewed_existing")
+            fn.assert_not_called()
+    def test_registry_candidate_requires_identity(self):
+        with patch.object(a.ba,"audit",return_value={"status":"candidate_found","website":X["website"],"identity_match":False}):
+            self.assertEqual(a.resolve({**X,"reference_kind":"registry","_brand_website_candidate":X["website"]})[1],"needs_brand_review")
+if __name__=="__main__":unittest.main()

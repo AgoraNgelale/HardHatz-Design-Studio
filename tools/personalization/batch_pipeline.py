@@ -8,6 +8,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 import personalize as gen
+from auto_brand import resolve as resolve_brand
 
 def host(url):
     return (urlsplit(url).hostname or "").lower().removeprefix("www.")
@@ -47,7 +48,7 @@ def stage(profiles,reviews,out,report):
     rows=[];rendered=[]
     for p in profiles:
         pid=p.get("prospect_id","unknown") if isinstance(p,dict) else "unknown"
-        q=dict(prospect_id=pid,company=p.get("brand","") if isinstance(p,dict) else "",preview_url="",status="HOLD",brand_basis="",style="",sha256="",notes="")
+        q=dict(prospect_id=pid,company=p.get("brand","") if isinstance(p,dict) else "",preview_url="",status="HOLD",brand_basis="",style="",sha256="",notes="",brand_status="")
         try:
             p=copy.deepcopy(p)
             if counts[p["prospect_id"]]>1 or counts[p["preview_id"]]>1: raise ValueError("duplicate identity in batch")
@@ -58,11 +59,15 @@ def stage(profiles,reviews,out,report):
                     if key in review:
                         if review[key] is None: p.pop(key,None)
                         else: p[key]=review[key]
+            colors,brand_status,brand_note=resolve_brand(p)
+            q["brand_status"]=brand_status
+            if brand_status=="needs_brand_review":raise ValueError(brand_note)
+            if colors:p["brand_palette"]=colors
             markup=gen.render(p);qa(markup,p)
             q.update(preview_url=gen.BASE_URL+p["preview_id"]+"/",status="STAGED - human visual and content review",
-                     brand_basis=p.get("brand_palette",{}).get("evidence","reviewed palette") if p.get("brand_palette") else "master fallback",
+                     brand_basis=p.get("brand_palette",{}).get("evidence","reviewed palette") if p.get("brand_palette") else brand_status,
                      style=p.get("brand_style",{}).get("category","sans"),
-                     sha256=hashlib.sha256(markup.encode()).hexdigest(),notes="Text-only independent wordmark; no logo reuse")
+                     sha256=hashlib.sha256(markup.encode()).hexdigest(),notes=brand_note+"; text-only independent wordmark, no logo reuse")
             rendered.append((p,markup))
         except (ValueError,KeyError,TypeError,AttributeError) as e: q["notes"]=str(e)
         rows.append(q)

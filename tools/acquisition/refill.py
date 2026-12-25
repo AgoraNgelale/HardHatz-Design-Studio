@@ -241,11 +241,17 @@ def stage(store,limit=100):
     rows=[r for r in store.state["rows"] if r["status"]=="verified" and r.get("verification")=="valid" and r.get("profile")][:limit]
     if not rows:return {"staged":0}
     out=store.dir/"staged_previews";report=store.dir/"staging-report.csv"
-    results=batch_pipeline.stage([r["profile"] for r in rows],{},out,report)
+    profiles=[]
+    for r in rows:
+        p=dict(r["profile"])
+        if r.get("website") and p.get("reference_kind")=="registry":
+            p["_brand_website_candidate"]=r["website"]
+        profiles.append(p)
+    results=batch_pipeline.stage(profiles,{},out,report)
     for x in results:
         r=by_id(store.state,x["prospect_id"])
-        if x["status"].startswith("STAGED"):r.update(status="staged",preview_url=x["preview_url"],staged_at=stamp())
-        else:r.update(status="hold_review",review_note=x.get("notes","Generator held profile"))
+        if x["status"].startswith("STAGED"):r.update(status="staged",preview_url=x["preview_url"],staged_at=stamp(),brand_status=x.get("brand_status"),brand_basis=x.get("brand_basis"))
+        else:r.update(status="hold_review",review_note=x.get("notes","Generator held profile"),brand_status=x.get("brand_status"))
     store.save()
     return {"staged":sum(x["status"].startswith("STAGED") for x in results),"report":str(report)}
 def mark_ready(store,items,mailing_address):

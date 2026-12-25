@@ -1,12 +1,15 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
+from unittest.mock import patch
 import batch_pipeline as b
 import personalize as p
 X=json.loads((Path(__file__).parent/'example-input.json').read_text())[0]
 class TestBatch(unittest.TestCase):
     def run_batch(self,rows,reviews):
         with tempfile.TemporaryDirectory() as t:
-            d=Path(t);r=b.stage(rows,reviews,d/'stage',d/'qa.csv')
+            d=Path(t)
+            with patch.object(b,'resolve_brand',return_value=(None,'no_confirmed_website','Synthetic test')):
+                r=b.stage(rows,reviews,d/'stage',d/'qa.csv')
             return r,list((d/'stage').glob('*/index.html'))
     def test_reject_review_mismatch_isolated(self):
         y=copy.deepcopy(X);y['prospect_id']='HH-9999';y['preview_id']='example-9999'
@@ -20,6 +23,21 @@ class TestBatch(unittest.TestCase):
         y['brand_style']['category']='bad';self.assertRaises(ValueError,p.render,y)
     def test_no_remote(self):
         self.assertRaises(ValueError,b.qa,p.render(X).replace('</body>','<img src="https://wrong.example/"></body>'),X)
+    def test_live_workflow_calls_brand_resolution(self):
+        with tempfile.TemporaryDirectory() as t:
+            d=Path(t)
+            colors={"primary":"#135B99","secondary":"#F08A24","source_url":X["website"],"evidence":"logo colors","reviewed":True}
+            with patch.object(b,"resolve_brand",return_value=(colors,"auto_brand_applied","Verified logo colors")) as audit:
+                result=b.stage([X],{},d/"stage",d/"qa.csv")
+            audit.assert_called_once()
+            self.assertEqual(result[0]["brand_status"],"auto_brand_applied")
+            self.assertIn("brand-styles.css",(d/"stage"/X["preview_id"]/"index.html").read_text())
+        with tempfile.TemporaryDirectory() as t:
+            d=Path(t)
+            with patch.object(b,"resolve_brand",return_value=(None,"needs_brand_review","Ambiguous branding")):
+                result=b.stage([X],{},d/"stage",d/"qa.csv")
+            self.assertEqual(result[0]["status"],"HOLD")
+            self.assertFalse((d/"stage"/X["preview_id"]/"index.html").exists())
     def test_250(self):
         rows=[]
         for i in range(250):
