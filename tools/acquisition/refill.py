@@ -139,6 +139,17 @@ def reviewed_profile(row,review):
         raise ValueError("Reviewed profile identity mismatch")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{5,63}",p.get("preview_id","")):raise ValueError("Invalid preview ID")
     return p
+def qualification(review):
+    """Require reviewed independent-small-business and trade credential evidence."""
+    if review.get("independent_business_reviewed") is not True or review.get("certification_reviewed") is not True:
+        raise ValueError("Independent business ownership and current certification must be reviewed")
+    sources={k:review.get(k,"") for k in ("ownership_source","certification_source")}
+    for u in sources.values():
+        parsed=urlsplit(u)
+        if parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password:
+            raise ValueError("Qualification requires source URLs")
+    return {**sources,"independent_business_reviewed":True,"certification_reviewed":True,"checked_at":stamp()}
+
 def review(store,items):
     for x in items:
         r=by_id(store.state,x.get("id",""))
@@ -155,9 +166,10 @@ def review(store,items):
         if any(other is not r and other.get("email","").casefold()==email for other in store.state["rows"]):
             raise ValueError("Email already belongs to another tracked record")
         p=reviewed_profile(r,x)
+        qualified=qualification(x)
         if any(other is not r and other.get("profile",{}).get("preview_id")==p["preview_id"] for other in store.state["rows"]):
             raise ValueError("Preview ID already in use")
-        r.update(email=email,email_source=src,profile=p,status="reviewed",reviewed_at=stamp())
+        r.update(email=email,email_source=src,profile=p,status="reviewed",reviewed_at=stamp(),qualification=qualified)
         # Verify through current provider including suppressions before marking ready.
         r.pop("verification",None)
     store.save()
@@ -216,6 +228,9 @@ def mark_ready(store,items,mailing_address):
     for x in items:
         r=by_id(store.state,x.get("id",""))
         if not r or r["status"]!="staged" or r.get("verification")!="valid":raise ValueError("Prospect is not staged and verified")
+        # Legacy staged demos need the same qualification review before outreach.
+        if not r.get("qualification"):
+            r["qualification"]=qualification(x)
         if x.get("visual_reviewed") is not True or x.get("published_verified") is not True or x.get("copy_reviewed") is not True:
             raise ValueError("Visual, publication and draft review required")
         if x.get("preview_url")!=r["preview_url"]:raise ValueError("Preview link mismatch")

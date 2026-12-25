@@ -74,8 +74,10 @@ class Tests(unittest.TestCase):
             r.add(st.state,{"company":profile["brand"],"niche":"backflow","city":"Sample","state":"CA","status":"source_review"})
             row=st.state["rows"][0];profile["prospect_id"]=row["id"]
             review={"id":row["id"],"approved":True,"identity_reviewed":True,"relevant_business":True,
-                    "public_business_contact_reviewed":True,"email":"office@example.net","email_source":"https://example.net/contact","profile":profile}
+                    "public_business_contact_reviewed":True,"email":"office@example.net","email_source":"https://example.net/contact","profile":profile,
+                    "independent_business_reviewed":True,"certification_reviewed":True,"ownership_source":"https://example.net/about","certification_source":"https://example.gov/registry"}
             with self.assertRaises(ValueError):r.review(st,[{**review,"public_business_contact_reviewed":False}])
+            with self.assertRaises(ValueError):r.review(st,[{**review,"certification_reviewed":False}])
             r.review(st,[review])
             with patch.object(p,"bulko_verify",return_value="valid"):
                 a=r.cycle(st,CONFIG,True,0,1,0)

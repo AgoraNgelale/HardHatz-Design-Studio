@@ -15,7 +15,7 @@ existing Monday wave remains separate.
    guess addresses, bypass access blocks, collect personal addresses for unrelated people, or
    buy lists. Extract published business-contact candidates with exact source URLs and literal
    service evidence. A blank Maps website does not mean the company has no website.
-4. Review packet: confirm company identity, relevance, service facts, contact source and
+4. Review packet: confirm company identity, independent small-business ownership, current trade certification/license, relevance, service facts, contact source and
    accurate copy. Include real target and related service businesses regardless of website quality or absence.
    Preliminary ownership/fit labels are review work, not disqualifiers. Prioritize public email
    candidates and failed website fetches for source review; a fetch failure alone does not prove
@@ -30,7 +30,7 @@ existing Monday wave remains separate.
    credential files), publish using normal GitHub Pages workflow, verify the exact live URL.
 7. Confirm published preview and draft copy: produce a private, ready-to-review CSV with
    personal opening, actual preview link, accurate commercial offer, business address and opt-out.
-   A separate user approval is still required for any Bulko campaign/import/send.
+   A separate user approval is still required for any Bulko campaign/import/send. Legacy staged profiles without qualification evidence must supply that evidence during mark-ready.
 8. Use GHL/Bulko to update reviewed lifecycle state, including scheduled/contacted/replied/client/
    exited/opted_out. Closed business and suppression stays tracked forever; preview retirement
    is handled by the separate archive tool, never by the refill program.
@@ -67,8 +67,8 @@ Export the next source-review packet:
 
 For each approved record, pass a reviewed JSON array to the review command. Required fields:
 id (queue ID), approved, identity_reviewed, relevant_business, public_business_contact_reviewed,
-email, email_source, profile (the existing personalization schema). All three review flags
-must be true. Suggested profiles are drafts and must be checked. Existing prior verification
+email, email_source, profile (the existing personalization schema), independent_business_reviewed, certification_reviewed, ownership_source and certification_source. All five review flags
+must be true, with HTTPS sources for ownership and current trade credential evidence. Suggested profiles are drafts and must be checked. Existing prior verification
 does not substitute for a current suppression/validity check.
 
     python tools/acquisition/refill.py --state /private/hardhatz-refill review /private/reviews.json
