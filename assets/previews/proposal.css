@@ -46,7 +46,7 @@
 .hh-prospect .seo-hero-grid.hh-owner-about-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center}
 .hh-prospect .seo-hero-grid .hh-owner-figure{color:var(--navy);padding:0 18px 16px;background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--blue) 18%,transparent),transparent 70%)}
 .hh-prospect .seo-hero-grid .hh-owner-image{height:clamp(250px,35vw,410px);max-width:100%}
-.hh-prospect .seo-hero-grid .hh-owner-figure figcaption{margin-top:10px}
+.hh-prospect .seo-hero-grid .hh-owner-figure figcaption{margin-top:10px;padding:5px 10px;border-radius:20px;background:#101c20e6;color:#fff}
 .hh-prospect .hero-visual.hh-has-hero-owner{isolation:isolate;overflow:visible}
 .hh-prospect .hero-visual.hh-has-hero-owner>img,.hh-prospect .hero-visual.hh-has-hero-owner>.photo-tag{display:none}
 .hh-prospect .hero-visual.hh-has-hero-owner::before{inset:6% 4% 0;border:0;border-radius:29px;background:radial-gradient(ellipse at 48% 35%,#ffffff24 0%,#ffffff0b 46%,#ffffff00 75%),linear-gradient(145deg,#ffffff11,#ffffff04);box-shadow:inset 0 0 0 1px #ffffff22;transform:none}
@@ -61,3 +61,6 @@
   .hh-prospect .hero-visual .hh-hero-owner{inset:0;height:100%;max-height:100%}
   .hh-prospect .hero-visual .hh-hero-owner figcaption{right:4%;bottom:6px}
 }
+
+/* Feather the cutout at the waist so it blends into the hero background. */
+.hh-prospect .hh-owner-sample .hh-owner-image{mask-image:linear-gradient(to bottom,#000 0%,#000 93%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 93%,transparent 100%)}
