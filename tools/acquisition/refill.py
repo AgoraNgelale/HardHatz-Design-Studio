@@ -76,7 +76,7 @@ def stats(state,target=DEFAULT_TARGET):
     counts=Counter(r["status"] for r in state["rows"])
     ready=counts["ready"];gap=max(0,target-ready)
     return {"target":target,"ready":ready,"gap":gap,"tracked":len(state["rows"]),"by_status":dict(sorted(counts.items())),
-            "in_process":sum(counts[k] for k in WORK),"queued_queries":len(state["queries"])}
+            "in_process":sum(r["status"] in WORK and r.get("niche") in NICHES for r in state["rows"]),"queued_queries":len(state["queries"])}
 def csvrows(path):
     with path.open(encoding="utf-8-sig",newline="") as f:return list(csv.DictReader(f))
 def initial_registry_status(n,site,email):
@@ -169,9 +169,21 @@ def review(store,items):
         qualified=qualification(x)
         if any(other is not r and other.get("profile",{}).get("preview_id")==p["preview_id"] for other in store.state["rows"]):
             raise ValueError("Preview ID already in use")
+        previous_email=str(r.get("verification_email") or r.get("email") or "").casefold()
+        previous_result=r.get("verification") or r.get("prior_verification")
+        previous_date=r.get("verified_at") or r.get("prior_verification_date")
         r.update(email=email,email_source=src,profile=p,status="reviewed",reviewed_at=stamp(),qualification=qualified)
-        # Verify through current provider including suppressions before marking ready.
-        r.pop("verification",None)
+        # A fresh qualification must not consume another credit for an unchanged,
+        # previously checked inbox. Suppressions must still be checked before sending.
+        if previous_email==email and previous_result in {"valid","unknown","invalid","accept_all","catch_all","suppressed"} and previous_date:
+            r.update(verification=previous_result,verification_email=email,verified_at=previous_date,
+                     status="verified" if previous_result=="valid" else "opted_out" if previous_result=="suppressed" else "hold_verification")
+        else:
+            r.pop("verification",None)
+            r.pop("verification_email",None)
+            r.pop("verified_at",None)
+            r.pop("prior_verification",None)
+            r.pop("prior_verification_date",None)
     store.save()
 def cycle(store,config,live=False,max_searches=0,max_verifications=0,max_sites=0):
     s=plan(store.state,config)
@@ -190,7 +202,7 @@ def cycle(store,config,live=False,max_searches=0,max_verifications=0,max_sites=0
         # Persist attempt before external call; no automatic reattempt after ambiguous failure.
         r["status"]="verification_pending_review";store.save()
         try:
-            v=api.bulko_verify(r["email"]);r["verification"]=v;r["verified_at"]=stamp()
+            v=api.bulko_verify(r["email"]);r["verification"]=v;r["verification_email"]=r["email"];r["verified_at"]=stamp()
             r["status"]="verified" if v=="valid" else "opted_out" if v=="suppressed" else "hold_verification"
             result["verification_"+v]+=1
         except Exception:r["review_note"]="Verification response uncertain; inspect before retry";result["verification_held"]+=1;store.save();break

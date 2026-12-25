@@ -91,6 +91,19 @@ class Tests(unittest.TestCase):
             self.assertIn("Reply STOP",row["draft"]["body"])
             r.lifecycle(st,[{"id":row["id"],"status":"scheduled","reviewed":True}])
             self.assertEqual(r.stats(st.state)["ready"],0)
+    def test_reuse_existing_verification_after_reset(self):
+        with r.Store(self.folder) as st:
+            profile=copy.deepcopy(json.loads((r.ROOT/"tools/personalization/example-input.json").read_text())[0])
+            r.add(st.state,{"company":profile["brand"],"niche":"backflow","status":"source_review","email":"office@example.net","verification":"valid","verification_email":"office@example.net","verified_at":"2026-12-25"})
+            row=st.state["rows"][0];profile["prospect_id"]=row["id"]
+            review={"id":row["id"],"approved":True,"identity_reviewed":True,"relevant_business":True,"public_business_contact_reviewed":True,
+                    "email":"office@example.net","email_source":"https://example.net/contact","profile":profile,
+                    "independent_business_reviewed":True,"certification_reviewed":True,"ownership_source":"https://example.net/about","certification_source":"https://example.gov/registry"}
+            r.review(st,[review])
+            self.assertEqual(row["status"],"verified")
+            with patch.object(p,"bulko_verify") as verify:
+                r.cycle(st,CONFIG,True,0,1,0)
+                verify.assert_not_called()
     def test_contact_extraction(self):
         html='<title>Example Testing</title><p>We offer backflow tests. Contact office@example.net</p><script>hidden@other.com</script><a href="mailto:info@example.net">Contact us</a>'
         x=p.extract_contacts("https://example.net",html)
