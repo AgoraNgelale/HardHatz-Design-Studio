@@ -18,42 +18,38 @@
   const figure=document.createElement("figure");
   figure.className="hh-owner-figure"+(home?" hh-hero-owner":"");
   const caption=document.createElement("figcaption");
-  const picture=document.createElement(real?"img":"div");
+  const picture=document.createElement("img");
   picture.className="hh-owner-image";
+  picture.loading="eager";
+  picture.decoding="async";
+  figure.classList.add(real?"hh-owner-real":"hh-owner-sample");
   if(real){
-    // Files are approved, local to the individual proposal; no third-party hotlinks.
+    // Only explicitly approved, local photographs may show a real owner.
     const base=aboutPage?new URL("../",location.href):new URL("./",location.href);
     picture.src=new URL(filename,base).href;
     picture.alt="Portrait of "+name;
-    picture.loading="eager";
-    picture.decoding="async";
     caption.textContent=name+" · Owner / operator";
-    picture.addEventListener("error",()=>{
-      figure.remove();
-      if(home)target.classList.remove("hh-has-hero-owner");
-      else target.classList.remove("with-photo","hh-owner-about-layout");
-    },{once:true});
   }else{
-    // Stable variant for this business on both the home and About page.
-    const brand=(document.querySelector("header .brand b")?.textContent||document.title).trim();
-    let hash=0;
-    for(const c of brand)hash=(Math.imul(hash,31)+c.codePointAt(0))>>>0;
-    const tile=2+(hash%2);
-    picture.classList.add("hh-owner-tile-"+tile);
-    picture.setAttribute("role","img");
-    picture.setAttribute("aria-label","Illustrative contractor with folded arms, not the actual business owner");
-    caption.textContent=home?"Sample portrait · not the owner":"Sample contractor portrait · not the actual owner";
-    const load=()=>picture.classList.add("hh-owner-loaded");
-    if(home&&"IntersectionObserver" in window){
-      const observer=new IntersectionObserver(entries=>{
-        if(entries.some(entry=>entry.isIntersecting)){load();observer.disconnect();}
-      },{rootMargin:"250px"});
-      observer.observe(picture);
-    }else load();
+    picture.src=new URL("../shared/owner-cutout-septic.webp",script.src).href;
+    picture.alt="Illustrative contractor with folded arms, not the actual business owner";
+    caption.textContent="Sample portrait · not the owner";
   }
+  const remove=()=>{
+    figure.remove();
+    if(home)target.classList.remove("hh-has-hero-owner");
+    else target.classList.remove("with-photo","hh-owner-about-layout");
+  };
+  picture.addEventListener("error",remove,{once:true});
+  const ready=()=>{
+    figure.classList.add("hh-owner-ready");
+    if(home)target.classList.add("hh-has-hero-owner");
+    else target.classList.add("with-photo","hh-owner-about-layout");
+  };
+  picture.addEventListener("load",ready,{once:true});
   figure.append(picture,caption);
-  if(home){target.classList.add("hh-has-hero-owner");target.append(figure);}
-  else{target.classList.add("with-photo","hh-owner-about-layout");target.append(figure);}
+  target.append(figure);
+  if(picture.complete&&picture.naturalWidth)ready();
+
 })();
 
 const dialog=document.querySelector('#booking');

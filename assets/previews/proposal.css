@@ -37,27 +37,27 @@
 @media(max-width:760px){.hh-prospect .header .brand-symbol .hh-initials{font-size:12px}}
 @media(max-width:360px){.hh-prospect .header .brand-symbol .hh-initials{font-size:10px}}
 
-/* Owner / operator imagery: consistent with the existing premium preview cards. */
-.hh-prospect .hh-owner-figure{min-width:0;margin:0;border:1px solid #cbd4ce;border-radius:22px;overflow:hidden;background:#fff;color:#26372e;box-shadow:0 3px 0 #00000012,0 16px 40px -24px #0007;align-self:center}
-.hh-prospect .hh-owner-image{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:center;background-color:#e1e7e2;background-size:200% 200%;background-repeat:no-repeat}
-.hh-prospect .hh-owner-image.hh-owner-loaded{background-image:url("../templates/shared/owner-portraits.webp")}
-.hh-prospect .hh-owner-tile-0{background-position:left top}.hh-prospect .hh-owner-tile-1{background-position:right top}
-.hh-prospect .hh-owner-tile-2{background-position:left bottom}.hh-prospect .hh-owner-tile-3{background-position:right bottom}
-.hh-prospect .hh-owner-figure figcaption{font-size:12px;font-weight:650;line-height:1.45;padding:12px 17px;color:#37453d;letter-spacing:.005em}
+/* Owner cutouts. The sample assets are declared here so staging exports include them. */
+.hh-owner-sample{--hh-cutout-backflow:url("../templates/shared/owner-cutout-backflow.webp");--hh-cutout-septic:url("../templates/shared/owner-cutout-septic.webp")}
+.hh-prospect .hh-owner-figure{display:none;position:relative;min-width:0;margin:0;align-self:center}
+.hh-prospect .hh-owner-figure.hh-owner-ready{display:flex;flex-direction:column;align-items:center}
+.hh-prospect .hh-owner-image{display:block;width:100%;height:auto;object-fit:contain;object-position:center bottom;background:none;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 10px 15px #0002)}
+.hh-prospect .hh-owner-figure figcaption{font-size:11px;line-height:1.45;font-weight:650;text-align:center;color:inherit}
 .hh-prospect .seo-hero-grid.hh-owner-about-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center}
-@media(max-width:760px){
-.hh-prospect .seo-hero-grid.hh-owner-about-layout{grid-template-columns:minmax(0,1fr);gap:22px}
-.hh-prospect .hh-owner-figure{border-radius:17px}
-}
-
-/* A portrait layered over the existing service photo, not replacing it. */
+.hh-prospect .seo-hero-grid .hh-owner-figure{color:var(--navy);padding:0 18px 16px;background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--blue) 18%,transparent),transparent 70%)}
+.hh-prospect .seo-hero-grid .hh-owner-image{height:clamp(250px,35vw,410px);max-width:100%}
+.hh-prospect .seo-hero-grid .hh-owner-figure figcaption{margin-top:10px}
 .hh-prospect .hero-visual.hh-has-hero-owner{isolation:isolate;overflow:visible}
-.hh-prospect .hero-visual .hh-hero-owner{position:absolute;z-index:5;right:-15px;top:14px;width:clamp(176px,46%,274px);margin:0;border:3px solid #fff;border-radius:19px;box-shadow:0 20px 48px #0b18295e,0 3px 9px #0004;transition:transform .28s ease}
-.hh-prospect .hero-visual .hh-hero-owner .hh-owner-image{width:100%;height:auto;aspect-ratio:3/2;border:0;border-radius:0;box-shadow:none;scale:1;object-position:center}
-.hh-prospect .hero-visual .hh-hero-owner figcaption{padding:7px 10px;font-size:11px;line-height:1.35;background:white;color:#35433c}
-@media(hover:hover) and (pointer:fine){.hh-prospect .hero-visual .hh-hero-owner:hover{transform:translateY(-5px)}}
+.hh-prospect .hero-visual.hh-has-hero-owner>img,.hh-prospect .hero-visual.hh-has-hero-owner>.photo-tag{display:none}
+.hh-prospect .hero-visual.hh-has-hero-owner::before{inset:6% 4% 0;border:0;border-radius:29px;background:radial-gradient(ellipse at 48% 35%,#ffffff24 0%,#ffffff0b 46%,#ffffff00 75%),linear-gradient(145deg,#ffffff11,#ffffff04);box-shadow:inset 0 0 0 1px #ffffff22;transform:none}
+.hh-prospect .hero-visual.hh-has-hero-owner::after{display:none}
+.hh-prospect .hero-visual .hh-hero-owner{position:absolute;z-index:2;inset:-10% 0 0;align-items:center;justify-content:flex-end;overflow:hidden;color:#fff}
+.hh-prospect .hero-visual .hh-hero-owner .hh-owner-image{height:100%;width:100%;max-width:100%;object-fit:contain;object-position:center bottom;border:0;border-radius:0;box-shadow:none;background:none;scale:1;filter:drop-shadow(8px 12px 16px #0b142c40)}
+.hh-prospect .hero-visual .hh-hero-owner figcaption{position:absolute;bottom:8px;right:8%;padding:5px 10px;border-radius:20px;background:#101c20e6;color:#fff;font-size:11px;line-height:1.35;box-shadow:0 3px 10px #0002}
 @media(max-width:760px){
-.hh-prospect .hero-visual .hh-hero-owner{right:-6px;top:-8px;width:min(50%,196px);min-width:128px;border-width:2px;border-radius:13px;box-shadow:0 12px 24px #0b18295c,0 2px 6px #0003}
-.hh-prospect .hero-visual .hh-hero-owner figcaption{font-size:11px;padding:6px 7px}
+  .hh-prospect .seo-hero-grid.hh-owner-about-layout{grid-template-columns:minmax(0,1fr);gap:22px}
+  .hh-prospect .hero-visual.hh-has-hero-owner{height:clamp(265px,83vw,360px);margin:0}
+  .hh-prospect .hero-visual.hh-has-hero-owner::before{inset:9% 2% 0;border-radius:20px}
+  .hh-prospect .hero-visual .hh-hero-owner{inset:0}
+  .hh-prospect .hero-visual .hh-hero-owner figcaption{right:4%;bottom:6px}
 }
-@media(prefers-reduced-motion:reduce){.hh-prospect .hero-visual .hh-hero-owner{transition:none}.hh-prospect .hero-visual .hh-hero-owner:hover{transform:none}}
