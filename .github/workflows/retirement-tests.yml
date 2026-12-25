@@ -1,0 +1,17 @@
+name: Test preview retirement
+on:
+  push:
+    paths:
+      - 'tools/personalization/retire_previews.py'
+      - 'tools/personalization/test_retire_previews.py'
+      - '.github/workflows/retirement-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test with isolated synthetic previews
+        run: python3 -m unittest discover -s tools/personalization -p test_retire_previews.py -v
