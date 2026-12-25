@@ -16,7 +16,7 @@ class AutoBrandTests(unittest.TestCase):
             self.assertEqual(a.resolve(X)[1],"needs_brand_review")
     def test_blocked_and_registry_fallback(self):
         with patch.object(a.ba,"audit",return_value={"status":"blocked_or_unavailable"}) as fn:
-            self.assertEqual(a.resolve(X)[1],"unavailable_fallback")
+            self.assertEqual(a.resolve(X)[1],"unavailable_brand_review")
             self.assertEqual(a.resolve({**X,"reference_kind":"registry"})[1],"no_confirmed_website")
             fn.assert_called_once()
     def test_existing_review_kept(self):

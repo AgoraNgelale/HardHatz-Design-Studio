@@ -13,10 +13,10 @@ def resolve(profile):
     if not site:
         return None,"no_confirmed_website","No identified company website; template palette used"
     if not site.startswith("https://"):
-        return None,"unavailable_fallback","Company site lacks a confirmed HTTPS URL; template palette used"
+        return None,"unavailable_brand_review","Company site lacks a confirmed HTTPS URL; defer branding review"
     result=ba.audit({**profile,"website":site})
     if result.get("status")=="blocked_or_unavailable":
-        return None,"unavailable_fallback","Brand website unavailable or restricted; fallback is deliberate"
+        return None,"unavailable_brand_review","Brand website unavailable or restricted; defer separately"
     if host(result.get("website",site))!=host(site):
         return None,"needs_brand_review","Website redirected to a different domain; confirm company identity"
     if profile.get("reference_kind")=="registry" and not result.get("identity_match"):

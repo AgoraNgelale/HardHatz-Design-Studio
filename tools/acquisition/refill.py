@@ -251,7 +251,9 @@ def stage(store,limit=100):
     for x in results:
         r=by_id(store.state,x["prospect_id"])
         if x["status"].startswith("STAGED"):r.update(status="staged",preview_url=x["preview_url"],staged_at=stamp(),brand_status=x.get("brand_status"),brand_basis=x.get("brand_basis"))
-        else:r.update(status="hold_review",review_note=x.get("notes","Generator held profile"),brand_status=x.get("brand_status"))
+        else:
+            status={"unavailable_brand_review":"hold_brand_unavailable","needs_brand_review":"hold_brand_review"}.get(x.get("brand_status"),"hold_review")
+            r.update(status=status,review_note=x.get("notes","Generator held profile"),brand_status=x.get("brand_status"))
     store.save()
     return {"staged":sum(x["status"].startswith("STAGED") for x in results),"report":str(report)}
 def mark_ready(store,items,mailing_address):

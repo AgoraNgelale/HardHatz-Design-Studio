@@ -38,6 +38,14 @@ class TestBatch(unittest.TestCase):
                 result=b.stage([X],{},d/"stage",d/"qa.csv")
             self.assertEqual(result[0]["status"],"HOLD")
             self.assertFalse((d/"stage"/X["preview_id"]/"index.html").exists())
+    def test_inaccessible_brand_held_separately(self):
+        with tempfile.TemporaryDirectory() as t:
+            d=Path(t)
+            with patch.object(b,"resolve_brand",return_value=(None,"unavailable_brand_review","Website unavailable")):
+                result=b.stage([X],{},d/"stage",d/"qa.csv")
+            self.assertEqual(result[0]["brand_status"],"unavailable_brand_review")
+            self.assertEqual(result[0]["status"],"HOLD")
+            self.assertFalse((d/"stage"/X["preview_id"]/"index.html").exists())
     def test_250(self):
         rows=[]
         for i in range(250):
