@@ -104,6 +104,12 @@ class Tests(unittest.TestCase):
             with patch.object(p,"bulko_verify") as verify:
                 r.cycle(st,CONFIG,True,0,1,0)
                 verify.assert_not_called()
+    def test_practical_qualification_accepts_public_roster_without_current_license_claim(self):
+        review={"screening_standard":"practical_volume_first","apparent_independent":True,"relevant_business":True,"public_business_contact_reviewed":True,"ownership_source":"https://example.gov/list","certification_source":"https://example.gov/list","certification_reviewed":False}
+        result=r.qualification(review)
+        self.assertTrue(result["apparent_independent"])
+        self.assertFalse(result["certification_reviewed"])
+        with self.assertRaises(ValueError):r.qualification({**review,"apparent_independent":False})
     def test_contact_extraction(self):
         html='<title>Example Testing</title><p>We offer backflow tests. Contact office@example.net</p><script>hidden@other.com</script><a href="mailto:info@example.net">Contact us</a>'
         x=p.extract_contacts("https://example.net",html)

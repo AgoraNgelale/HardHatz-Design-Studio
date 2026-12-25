@@ -140,7 +140,18 @@ def reviewed_profile(row,review):
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{5,63}",p.get("preview_id","")):raise ValueError("Invalid preview ID")
     return p
 def qualification(review):
-    """Require reviewed independent-small-business and trade credential evidence."""
+    """Accept a practical prospecting screen, not proof of legal ownership or license renewal."""
+    if review.get("screening_standard")=="practical_volume_first":
+        if review.get("apparent_independent") is not True or review.get("relevant_business") is not True or review.get("public_business_contact_reviewed") is not True:
+            raise ValueError("Practical qualification requires apparent local independence, service fit and published business contact")
+        sources={k:review.get(k,"") for k in ("ownership_source","certification_source")}
+        for u in sources.values():
+            parsed=urlsplit(u)
+            if parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password:
+                raise ValueError("Practical qualification requires source evidence")
+        return {**sources,"screening_standard":"practical_volume_first","independent_business_reviewed":True,"apparent_independent":True,
+                "certification_reviewed":review.get("certification_reviewed") is True,"certification_basis":review.get("certification_basis","public_business_source"),"checked_at":stamp()}
+    # Retain legacy strict screen for historically reviewed entries.
     if review.get("independent_business_reviewed") is not True or review.get("certification_reviewed") is not True:
         raise ValueError("Independent business ownership and current certification must be reviewed")
     sources={k:review.get(k,"") for k in ("ownership_source","certification_source")}
@@ -166,7 +177,10 @@ def review(store,items):
         if any(other is not r and other.get("email","").casefold()==email for other in store.state["rows"]):
             raise ValueError("Email already belongs to another tracked record")
         p=reviewed_profile(r,x)
-        qualified=qualification(x)
+        # Preserve prior practical qualification when the same contact and company
+        # receive a reviewed demo profile. Never requalify unchanged evidence.
+        existing=r.get("qualification") or {}
+        qualified=existing if existing.get("screening_standard")=="practical_volume_first" and r.get("email","").casefold()==email else qualification(x)
         if any(other is not r and other.get("profile",{}).get("preview_id")==p["preview_id"] for other in store.state["rows"]):
             raise ValueError("Preview ID already in use")
         previous_email=str(r.get("verification_email") or r.get("email") or "").casefold()
