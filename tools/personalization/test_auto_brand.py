@@ -1,4 +1,5 @@
 import unittest
+from urllib.error import HTTPError,URLError
 from unittest.mock import patch
 import auto_brand as a
 X={"prospect_id":"HH-8000","brand":"Sample Septic","website":"https://sample.example/"}
@@ -19,6 +20,14 @@ class AutoBrandTests(unittest.TestCase):
             self.assertEqual(a.resolve(X)[1],"unavailable_brand_review")
             self.assertEqual(a.resolve({**X,"reference_kind":"registry"})[1],"no_confirmed_website")
             fn.assert_called_once()
+    def test_access_diagnostics_distinguish_denial_and_connection(self):
+        with patch.object(a.ba,"fetch",return_value=(b"User-agent: *\nDisallow: /","https://sample.example/robots.txt","text/plain")):
+            allowed,why=a.ba.robots_decision(X["website"])
+            self.assertFalse(allowed);self.assertIn("disallows",why)
+        with patch.object(a.ba,"fetch",side_effect=URLError("timeout")):
+            self.assertIn("connection failure",a.ba.robots_decision(X["website"])[1])
+        with patch.object(a.ba,"fetch",side_effect=HTTPError(X["website"],403,"Forbidden",None,None)):
+            self.assertEqual(a.ba.robots_decision(X["website"]),(False,"robots HTTP 403"))
     def test_existing_review_kept(self):
         with patch.object(a.ba,"audit") as fn:
             self.assertEqual(a.resolve({**X,"brand_palette":{"primary":"#1368AB","reviewed":True}})[1],"reviewed_existing")

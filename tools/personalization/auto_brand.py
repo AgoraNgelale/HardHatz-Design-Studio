@@ -16,7 +16,7 @@ def resolve(profile):
         return None,"unavailable_brand_review","Company site lacks a confirmed HTTPS URL; defer branding review"
     result=ba.audit({**profile,"website":site})
     if result.get("status")=="blocked_or_unavailable":
-        return None,"unavailable_brand_review","Brand website unavailable or restricted; defer separately"
+        return None,"unavailable_brand_review","Brand access: "+str(result.get("error") or "unavailable or restricted")[:150]
     if host(result.get("website",site))!=host(site):
         return None,"needs_brand_review","Website redirected to a different domain; confirm company identity"
     if profile.get("reference_kind")=="registry" and not result.get("identity_match"):

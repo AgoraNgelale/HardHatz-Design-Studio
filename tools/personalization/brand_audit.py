@@ -34,19 +34,21 @@ def fetch(url,accept="*/*"):
         if len(content)>MAX_BYTES: raise ValueError("Response exceeds size limit")
         return content,r.geturl(),r.headers.get_content_type()
 
-def robots_allowed(url):
+def robots_decision(url):
     p=urllib.parse.urlsplit(url);robots=urllib.parse.urlunsplit((p.scheme,p.netloc,"/robots.txt","",""))
     try:
         data,_,_=fetch(robots,"text/plain")
     except urllib.error.HTTPError as e:
-        if e.code in (404,410):return True
-        if e.code in (401,403,429):return False
-        # Some old business sites do not implement a robots route.
-        if 400<=e.code<500:return False
-        return False
-    except Exception:return False
+        if e.code in (404,410):return True,"robots absent (HTTP "+str(e.code)+")"
+        return False,"robots HTTP "+str(e.code)
+    except (urllib.error.URLError,TimeoutError,OSError) as e:
+        return False,"robots connection failure: "+type(e).__name__
+    except Exception as e:return False,"robots unavailable: "+type(e).__name__
     rp=urllib.robotparser.RobotFileParser();rp.parse(data.decode("utf-8","replace").splitlines())
-    return rp.can_fetch("HardHatzBrandAudit",url)
+    permitted=rp.can_fetch("HardHatzBrandAudit",url)
+    return permitted,"robots permitted" if permitted else "robots disallows automated brand audit"
+def robots_allowed(url):
+    return robots_decision(url)[0]
 
 class Page(HTMLParser):
     def __init__(self):
@@ -184,7 +186,9 @@ def wix_theme(text):
 def audit(profile):
     out={"prospect_id":profile["prospect_id"],"brand":profile["brand"],"website":profile["website"],"status":"review_required","logo_candidates":[],"logo_palette":[],"page_palette":[],"color_sources":[]}
     try:
-        if not robots_allowed(profile["website"]):raise ValueError("robots.txt unavailable or disallows audit")
+        allowed,reason=robots_decision(profile["website"])
+        out["robots_result"]=reason
+        if not allowed:raise ValueError(reason)
         data,base,ctype=fetch(profile["website"],"text/html,application/xhtml+xml")
         if ctype not in ("text/html","application/xhtml+xml"):raise ValueError("Homepage is not HTML")
         page=Page();decoded=data.decode("utf-8","replace");page.feed(decoded);out["site_theme"]=wix_theme(decoded)
@@ -254,7 +258,7 @@ def audit(profile):
                     if ct.startswith("image/"):out["logo_palette"]=logo_colors(img,ct);top["image_verified"]=True
             except Exception as e:top["image_error"]=type(e).__name__
         out["status"]="candidate_found" if out["logo_candidates"] or out["page_palette"] else "manual_review"
-    except urllib.error.HTTPError as e:out.update(status="blocked_or_unavailable",error=f"HTTP {e.code}")
+    except urllib.error.HTTPError as e:out.update(status="blocked_or_unavailable",error=f"Homepage HTTP {e.code}")
     except Exception as e:out.update(status="blocked_or_unavailable",error=str(e)[:150])
     return out
 def main():
