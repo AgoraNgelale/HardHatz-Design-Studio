@@ -1,0 +1,17 @@
+{
+  "company_profile": "https://www.instagram.com/gytpainting/",
+  "profile_logo": "https://www.instagram.com/gytpainting/",
+  "gallery": {
+    "project-1.jpg": "https://www.instagram.com/gytpainting/p/DggLFtQJZPP/",
+    "project-2.jpg": "https://www.instagram.com/gytpainting/p/DgC9aLTpVCB/",
+    "project-3.jpg": "https://www.instagram.com/gytpainting/p/Dez38MTkjGz/",
+    "project-4.jpg": "https://www.instagram.com/gytpainting/p/DdlxQTUlknQ/"
+  },
+  "generated": [
+    "owner-sample.jpg",
+    "service-1.jpg",
+    "service-2.jpg",
+    "service-3.jpg"
+  ],
+  "service_images": "Illustrative only; no representation as actual company work"
+}

@@ -1,0 +1,18 @@
+{
+  "company_profile": "https://www.instagram.com/herringshawconstruction/",
+  "profile_logo": "https://www.instagram.com/herringshawconstruction/",
+  "gallery": {
+    "project-1.jpg": "https://www.instagram.com/herringshawconstruction/p/DgQjSR7h0b5/",
+    "project-2.jpg": "https://www.instagram.com/herringshawconstruction/p/DgPL18OBY5m/",
+    "project-3.jpg": "https://www.instagram.com/herringshawconstruction/p/DgJ1GndhYs0/",
+    "project-4.jpg": "https://www.instagram.com/herringshawconstruction/p/DgFptaVAlXI/",
+    "project-5.jpg": "https://www.instagram.com/herringshawconstruction/p/DafoZIrlO5L/"
+  },
+  "generated": [
+    "owner-sample.jpg",
+    "service-1.jpg",
+    "service-2.jpg",
+    "service-3.jpg"
+  ],
+  "service_images": "Illustrative only; no representation as actual company work"
+}
