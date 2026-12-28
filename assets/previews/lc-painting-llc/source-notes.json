@@ -1,0 +1,33 @@
+{
+  "business": "LC Painting LLC",
+  "instagram": "https://www.instagram.com/lc.painting.llc/",
+  "website": null,
+  "public_contact": {
+    "phone": "(951) 623-9192",
+    "email": null
+  },
+  "gallery_source": "Instagram",
+  "gallery": [
+    {
+      "file": "project-DhRf28BMR6P.jpg",
+      "source_url": "https://www.instagram.com/lc.painting.llc/p/DhRf28BMR6P/",
+      "label": "Stucco, trim, shutters and accent colors \u00b7 reel cover"
+    },
+    {
+      "file": "project-DgwQl_3xiUT.jpg",
+      "source_url": "https://www.instagram.com/lc.painting.llc/p/DgwQl_3xiUT/",
+      "label": "Exterior window and trim finish \u00b7 reel cover"
+    },
+    {
+      "file": "project-DfixZU_Ma_u.jpg",
+      "source_url": "https://www.instagram.com/lc.painting.llc/p/DfixZU_Ma_u/",
+      "label": "Home exterior refresh \u00b7 reel cover"
+    },
+    {
+      "file": "project-DfGthPFMI-4.jpg",
+      "source_url": "https://www.instagram.com/lc.painting.llc/p/DfGthPFMI-4/",
+      "label": "Exterior transformation \u00b7 reel cover"
+    }
+  ],
+  "illustrations": "concept-1.jpg through concept-4.jpg are generated design examples; not original project photos."
+}

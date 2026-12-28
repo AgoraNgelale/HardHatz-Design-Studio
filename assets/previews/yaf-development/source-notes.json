@@ -1,0 +1,43 @@
+{
+  "business": "YAF Development",
+  "instagram": "https://www.instagram.com/yafdevelopment/",
+  "website": "https://yafdevelopments.com/",
+  "public_contact": {
+    "phone": "(310) 849-7117",
+    "email": "info@yafdevelopments.com"
+  },
+  "gallery_source": "Instagram",
+  "gallery": [
+    {
+      "file": "project-DcmfaEshXqJ.jpg",
+      "source_url": "https://www.instagram.com/yafdevelopment/reel/DcmfaEshXqJ/",
+      "label": "Steel and welding for wide-span glass \u00b7 reel cover"
+    },
+    {
+      "file": "project-DcMhkwXynZK.jpg",
+      "source_url": "https://www.instagram.com/yafdevelopment/reel/DcMhkwXynZK/",
+      "label": "Project management on site \u00b7 reel cover"
+    },
+    {
+      "file": "project-Db33L_RSSX7.jpg",
+      "source_url": "https://www.instagram.com/yafdevelopment/reel/Db33L_RSSX7/",
+      "label": "Systems installation on a custom residence \u00b7 reel cover"
+    },
+    {
+      "file": "project-Da0rvvDo5La.jpg",
+      "source_url": "https://www.instagram.com/yafdevelopment/reel/Da0rvvDo5La/",
+      "label": "La Ca\u00f1ada custom-home project \u00b7 reel cover"
+    },
+    {
+      "file": "project-DaeGiNfPnH8.jpg",
+      "source_url": "https://www.instagram.com/yafdevelopment/reel/DaeGiNfPnH8/",
+      "label": "Concrete work at La Ca\u00f1ada \u00b7 reel cover"
+    },
+    {
+      "file": "project-DcRLAdjm8Hq.jpg",
+      "source_url": "https://www.instagram.com/yafdevelopment/p/DcRLAdjm8Hq/",
+      "label": "On-site construction detail"
+    }
+  ],
+  "illustrations": "concept-1.jpg through concept-4.jpg are generated design examples; not original project photos."
+}
