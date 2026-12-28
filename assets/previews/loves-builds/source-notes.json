@@ -1,0 +1,48 @@
+{
+  "business": "Loves Builds",
+  "instagram": "https://www.instagram.com/lovesbuilds/",
+  "website": null,
+  "public_contact": {
+    "phone": null,
+    "email": null
+  },
+  "gallery_source": "Instagram",
+  "gallery": [
+    {
+      "file": "project-DX8trXhlR5S.jpg",
+      "source_url": "https://www.instagram.com/lovesbuilds/p/DX8trXhlR5S/",
+      "label": "Kitchen remodel \u00b7 before"
+    },
+    {
+      "file": "project-DX8trXhlR5S-2.jpg",
+      "source_url": "https://www.instagram.com/lovesbuilds/p/DX8trXhlR5S/",
+      "label": "Kitchen remodel \u00b7 after"
+    },
+    {
+      "file": "project-DX8sRIYlb4A.jpg",
+      "source_url": "https://www.instagram.com/lovesbuilds/p/DX8sRIYlb4A/",
+      "label": "Metal cabinet project"
+    },
+    {
+      "file": "project-DX8sHSslYRD-2.jpg",
+      "source_url": "https://www.instagram.com/lovesbuilds/p/DX8sHSslYRD/",
+      "label": "Metal cabinet installation"
+    },
+    {
+      "file": "project-DX8sCGtChd7.jpg",
+      "source_url": "https://www.instagram.com/lovesbuilds/p/DX8sCGtChd7/",
+      "label": "Wall-mounted TV project"
+    },
+    {
+      "file": "project-DX8rj1OiAx1.jpg",
+      "source_url": "https://www.instagram.com/lovesbuilds/p/DX8rj1OiAx1/",
+      "label": "Sliding barn door installation"
+    },
+    {
+      "file": "project-DX8ranbiFZT.jpg",
+      "source_url": "https://www.instagram.com/lovesbuilds/p/DX8ranbiFZT/",
+      "label": "Wall-mounted TV and media unit"
+    }
+  ],
+  "illustrations": "concept-1.jpg through concept-4.jpg are generated design examples; not original project photos."
+}
