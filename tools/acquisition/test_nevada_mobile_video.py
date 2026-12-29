@@ -47,10 +47,13 @@ with sync_playwright() as p:
         page.locator(".nv-project-video-wrap").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
         wait_until(page,"()=>document.body.classList.contains('nv-video-in-view')")
         print("before",width,page.evaluate("""()=>({inner:[innerWidth,innerHeight],client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,wide:[...document.querySelectorAll("body *")].filter(el=>{const r=el.getBoundingClientRect();return r.width>0 && r.right>document.documentElement.clientWidth+2}).slice(0,12).map(el=>({tag:el.tagName,cls:String(el.className).slice(0,80),right:Math.round(el.getBoundingClientRect().right)}))})"""))
+        inline=page.evaluate("""()=>{const r=document.querySelector('.nv-video-screen').getBoundingClientRect(),v=document.querySelector('#nv-project-video');return {ratio:r.width/r.height,fit:getComputedStyle(v).objectFit}}""")
+        assert abs(inline["ratio"]-18/17)<0.05 and inline["fit"]=="cover",inline
         page.screenshot(path=f"/tmp/nv-video-before-{width}.png")
         page.locator("#nv-video-fullscreen").tap()
         wait_until(page,"()=>document.querySelector('.nv-project-video-wrap').classList.contains('nv-video-expanded')")
         detail=page.evaluate("""()=>{const w=document.querySelector('.nv-project-video-wrap'),v=document.querySelector('#nv-project-video'),b=document.querySelector('#nv-video-fullscreen'),r=w.getBoundingClientRect(),br=b.getBoundingClientRect(),vr=v.getBoundingClientRect();return {viewport:[innerWidth,innerHeight],rect:[r.x,r.y,r.width,r.height],toolbar:[br.x,br.y,br.width,br.height],video:[vr.x,vr.y,vr.width,vr.height],overflow:document.documentElement.scrollWidth>innerWidth,cta:getComputedStyle(document.querySelector('.nv-mobile-cta')).visibility}}""")
+        assert page.locator("#nv-project-video").evaluate("v=>getComputedStyle(v).objectFit")=="contain"
         print(width,height,detail)
         assert detail["toolbar"][1]+detail["toolbar"][3]<=height+1,detail
         assert detail["toolbar"][0]+detail["toolbar"][2]<=width+1,detail
