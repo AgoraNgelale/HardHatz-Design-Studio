@@ -18,7 +18,7 @@ def wait_until(page, expr, seconds=15):
     while time.monotonic()<deadline:
         if page.evaluate(expr): return
         page.wait_for_timeout(100)
-    video=page.evaluate("()=>({ready:document.querySelector('video').readyState,paused:document.querySelector('video').paused,time:document.querySelector('video').currentTime,error:document.querySelector('video').error?.message})")
+    video=page.evaluate("()=>({ready:document.querySelector('#nv-project-video').readyState,paused:document.querySelector('#nv-project-video').paused,time:document.querySelector('#nv-project-video').currentTime,error:document.querySelector('#nv-project-video').error?.message})")
     raise AssertionError(f"Timed out: {expr}; {video}")
 with sync_playwright() as p:
     executable=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
@@ -30,8 +30,11 @@ with sync_playwright() as p:
         page=ctx.new_page()
         page.goto(url,wait_until="domcontentloaded")
         page.locator("button[data-nv-choice=en]").click()
+        assert page.locator("#nv-hero-video").count()==1
+        assert page.locator("#nv-hero-video source").get_attribute("src").endswith("hero-basketball-court.mp4")
         page.locator(".nv-project-video-wrap").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
         wait_until(page,"()=>document.body.classList.contains('nv-video-in-view')")
+        print("before",width,page.evaluate("""()=>({inner:[innerWidth,innerHeight],client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,wide:[...document.querySelectorAll("body *")].filter(el=>{const r=el.getBoundingClientRect();return r.width>0 && r.right>document.documentElement.clientWidth+2}).slice(0,12).map(el=>({tag:el.tagName,cls:String(el.className).slice(0,80),right:Math.round(el.getBoundingClientRect().right)}))})"""))
         page.screenshot(path=f"/tmp/nv-video-before-{width}.png")
         page.locator("#nv-video-fullscreen").tap()
         wait_until(page,"()=>document.querySelector('.nv-project-video-wrap').classList.contains('nv-video-expanded')")
@@ -44,13 +47,13 @@ with sync_playwright() as p:
         assert detail["cta"]=="hidden",detail
         page.screenshot(path=f"/tmp/nv-video-fullscreen-{width}.png")
         page.locator("#nv-video-toggle").tap()
-        wait_until(page,"()=>document.querySelector('video').readyState>=2 && !document.querySelector('video').paused && document.querySelector('video').currentTime>0")
+        wait_until(page,"()=>document.querySelector('#nv-project-video').readyState>=2 && !document.querySelector('#nv-project-video').paused && document.querySelector('#nv-project-video').currentTime>0")
         page.locator("#nv-video-seek").fill("7")
-        wait_until(page,"()=>document.querySelector('video').currentTime>=6")
+        wait_until(page,"()=>document.querySelector('#nv-project-video').currentTime>=6")
         page.locator("#nv-video-fullscreen").tap()
         assert not page.evaluate("document.querySelector('.nv-project-video-wrap').classList.contains('nv-video-expanded')"),"must exit expanded mode"
         page.locator('button[data-video="./nighttime-backyard.mp4"]').tap()
-        wait_until(page,"()=>document.querySelector('video').currentSrc.endsWith('nighttime-backyard.mp4') && document.querySelector('video').readyState>=2")
+        wait_until(page,"()=>document.querySelector('#nv-project-video').currentSrc.endsWith('nighttime-backyard.mp4') && document.querySelector('#nv-project-video').readyState>=2")
         assert page.evaluate("document.querySelector('.nv-project-choice.is-active').dataset.video.endsWith('nighttime-backyard.mp4')")
         page.locator('.nv-project-video-wrap').scroll_into_view_if_needed()
         page.screenshot(path=f"/tmp/nv-video-inline-{width}.png")
