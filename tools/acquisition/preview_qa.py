@@ -56,10 +56,10 @@ def inspect(markup,path=None):
     if path==WIDGET_HELPER:
         if p.csp!=[WIDGET_CSP]:errors.append("isolated widget CSP")
         if p.forms or p.iframes:errors.append("isolated widget form or nested frame")
-        if p.refs!=[("asset","./trustmary-frame.js")]:errors.append("unexpected isolated widget asset")
+        if p.refs!=[("asset","./trustmary-frame.js?v=2")]:errors.append("unexpected isolated widget asset")
     elif not any("connect-src 'none'" in c and "form-action 'none'" in c for c in p.csp):errors.append("demo CSP")
-    if path==WIDGET_HOME and any(f.get("src")=="./review-widget.html" for f in p.iframes):
-        if not all(set(f.get("sandbox","").split())=={"allow-scripts","allow-popups","allow-popups-to-escape-sandbox"} and f.get("referrerpolicy")=="no-referrer" for f in p.iframes if f.get("src")=="./review-widget.html"):errors.append("unsafe review widget frame")
+    if path==WIDGET_HOME and any(urlsplit(f.get("src","")).path=="./review-widget.html" for f in p.iframes):
+        if not all(set(f.get("sandbox","").split())=={"allow-scripts","allow-popups","allow-popups-to-escape-sandbox"} and f.get("referrerpolicy")=="no-referrer" for f in p.iframes if urlsplit(f.get("src","")).path=="./review-widget.html"):errors.append("unsafe review widget frame")
     if len(p.ids)!=len(set(p.ids)):errors.append("duplicate IDs")
     if not "".join(p.title).strip():errors.append("missing title")
     if not any(x.strip() for x in p.desc):errors.append("missing description")

@@ -18,7 +18,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(inspect(valid,WIDGET_HOME)[1],[])
         self.assertIn("unsafe review widget frame",inspect(valid.replace("allow-scripts","allow-scripts allow-same-origin"),WIDGET_HOME)[1])
     def test_widget_csp_exact(self):
-        valid=GOOD.replace("connect-src 'none'; form-action 'none'",WIDGET_CSP).replace('<form method="dialog"></form>','<script src="./trustmary-frame.js"></script>')
+        valid=GOOD.replace("connect-src 'none'; form-action 'none'",WIDGET_CSP).replace('<form method="dialog"></form>','<script src="./trustmary-frame.js?v=2"></script>')
         self.assertEqual(inspect(valid,WIDGET_HELPER)[1],[])
         self.assertIn("isolated widget CSP",inspect(valid.replace("connect-src https://*.trustmary.com","connect-src *"),WIDGET_HELPER)[1])
         self.assertIn("demo CSP",inspect(valid,"assets/previews/other/index.html")[1])
