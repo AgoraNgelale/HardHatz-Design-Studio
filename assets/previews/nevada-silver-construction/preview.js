@@ -5,6 +5,7 @@ document.querySelectorAll('[data-book]').forEach(button=>button.addEventListener
   form.reset();
   success.hidden=true;
   if(button.dataset.service)form.elements.service.value=button.dataset.service;
+  if(button.dataset.city)form.elements.city.value=button.dataset.city;
   dialog.showModal();
 }));
 dialog.querySelector('.close').addEventListener('click',()=>dialog.close());
