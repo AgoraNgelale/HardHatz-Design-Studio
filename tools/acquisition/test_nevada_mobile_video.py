@@ -4,6 +4,7 @@ import http.server
 import socketserver
 import threading
 import shutil
+import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[2]
@@ -12,6 +13,13 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 server=socketserver.TCPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(ROOT)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f"http://127.0.0.1:{server.server_address[1]}/assets/previews/nevada-silver-construction/#featured-film"
+def wait_until(page, expr, seconds=15):
+    deadline=time.monotonic()+seconds
+    while time.monotonic()<deadline:
+        if page.evaluate(expr): return
+        page.wait_for_timeout(100)
+    video=page.evaluate("()=>({ready:document.querySelector('video').readyState,paused:document.querySelector('video').paused,time:document.querySelector('video').currentTime,error:document.querySelector('video').error?.message})")
+    raise AssertionError(f"Timed out: {expr}; {video}")
 with sync_playwright() as p:
     executable=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
     assert executable,"Runner chrome executable missing"
@@ -23,7 +31,7 @@ with sync_playwright() as p:
         page.goto(url,wait_until="domcontentloaded")
         page.locator("button[data-nv-choice=en]").click()
         page.locator("#nv-video-fullscreen").click()
-        page.wait_for_function("document.querySelector('.nv-project-video-wrap').classList.contains('nv-video-expanded')")
+        wait_until(page,"()=>document.querySelector('.nv-project-video-wrap').classList.contains('nv-video-expanded')")
         detail=page.evaluate("""()=>{const w=document.querySelector('.nv-project-video-wrap'),v=document.querySelector('#nv-project-video'),b=document.querySelector('#nv-video-fullscreen'),r=w.getBoundingClientRect(),br=b.getBoundingClientRect(),vr=v.getBoundingClientRect();return {viewport:[innerWidth,innerHeight],rect:[r.x,r.y,r.width,r.height],toolbar:[br.x,br.y,br.width,br.height],video:[vr.x,vr.y,vr.width,vr.height],overflow:document.documentElement.scrollWidth>innerWidth,cta:getComputedStyle(document.querySelector('.nv-mobile-cta')).visibility}}""")
         print(width,height,detail)
         assert detail["toolbar"][1]+detail["toolbar"][3]<=height+1,detail
@@ -33,13 +41,13 @@ with sync_playwright() as p:
         assert detail["cta"]=="hidden",detail
         page.screenshot(path=f"/tmp/nv-video-fullscreen-{width}.png")
         page.locator("#nv-video-toggle").click()
-        page.wait_for_function("document.querySelector('video').readyState>=2 && !document.querySelector('video').paused && document.querySelector('video').currentTime>0",timeout=15000)
+        wait_until(page,"()=>document.querySelector('video').readyState>=2 && !document.querySelector('video').paused && document.querySelector('video').currentTime>0")
         page.locator("#nv-video-seek").fill("7")
-        page.wait_for_function("document.querySelector('video').currentTime>=6")
+        wait_until(page,"()=>document.querySelector('video').currentTime>=6")
         page.locator("#nv-video-fullscreen").click()
         assert not page.evaluate("document.querySelector('.nv-project-video-wrap').classList.contains('nv-video-expanded')"),"must exit expanded mode"
         page.locator('button[data-video="./nighttime-backyard.mp4"]').click()
-        page.wait_for_function("document.querySelector('video').currentSrc.endsWith('nighttime-backyard.mp4') && document.querySelector('video').readyState>=2")
+        wait_until(page,"()=>document.querySelector('video').currentSrc.endsWith('nighttime-backyard.mp4') && document.querySelector('video').readyState>=2")
         assert page.evaluate("document.querySelector('.nv-project-choice.is-active').dataset.video.endsWith('nighttime-backyard.mp4')")
         page.locator('.nv-project-video-wrap').scroll_into_view_if_needed()
         page.screenshot(path=f"/tmp/nv-video-inline-{width}.png")
