@@ -30,7 +30,9 @@ with sync_playwright() as p:
         page=ctx.new_page()
         page.goto(url,wait_until="domcontentloaded")
         page.locator("button[data-nv-choice=en]").click()
-        page.locator("#nv-video-fullscreen").click()
+        page.locator(".nv-project-video-wrap").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+        page.screenshot(path=f"/tmp/nv-video-before-{width}.png")
+        page.locator("#nv-video-fullscreen").tap()
         wait_until(page,"()=>document.querySelector('.nv-project-video-wrap').classList.contains('nv-video-expanded')")
         detail=page.evaluate("""()=>{const w=document.querySelector('.nv-project-video-wrap'),v=document.querySelector('#nv-project-video'),b=document.querySelector('#nv-video-fullscreen'),r=w.getBoundingClientRect(),br=b.getBoundingClientRect(),vr=v.getBoundingClientRect();return {viewport:[innerWidth,innerHeight],rect:[r.x,r.y,r.width,r.height],toolbar:[br.x,br.y,br.width,br.height],video:[vr.x,vr.y,vr.width,vr.height],overflow:document.documentElement.scrollWidth>innerWidth,cta:getComputedStyle(document.querySelector('.nv-mobile-cta')).visibility}}""")
         print(width,height,detail)
@@ -40,13 +42,13 @@ with sync_playwright() as p:
         assert not detail["overflow"],detail
         assert detail["cta"]=="hidden",detail
         page.screenshot(path=f"/tmp/nv-video-fullscreen-{width}.png")
-        page.locator("#nv-video-toggle").click()
+        page.locator("#nv-video-toggle").tap()
         wait_until(page,"()=>document.querySelector('video').readyState>=2 && !document.querySelector('video').paused && document.querySelector('video').currentTime>0")
         page.locator("#nv-video-seek").fill("7")
         wait_until(page,"()=>document.querySelector('video').currentTime>=6")
-        page.locator("#nv-video-fullscreen").click()
+        page.locator("#nv-video-fullscreen").tap()
         assert not page.evaluate("document.querySelector('.nv-project-video-wrap').classList.contains('nv-video-expanded')"),"must exit expanded mode"
-        page.locator('button[data-video="./nighttime-backyard.mp4"]').click()
+        page.locator('button[data-video="./nighttime-backyard.mp4"]').tap()
         wait_until(page,"()=>document.querySelector('video').currentSrc.endsWith('nighttime-backyard.mp4') && document.querySelector('video').readyState>=2")
         assert page.evaluate("document.querySelector('.nv-project-choice.is-active').dataset.video.endsWith('nighttime-backyard.mp4')")
         page.locator('.nv-project-video-wrap').scroll_into_view_if_needed()
