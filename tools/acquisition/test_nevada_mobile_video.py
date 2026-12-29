@@ -31,7 +31,14 @@ with sync_playwright() as p:
         page.goto(url,wait_until="domcontentloaded")
         page.locator("button[data-nv-choice=en]").click()
         assert page.locator("#nv-hero-video").count()==1
-        assert page.locator("#nv-hero-video source").get_attribute("src").endswith("hero-basketball-court.mp4")
+        assert page.locator("#nv-hero-video source").get_attribute("src").endswith("hero-project-highlights.mp4")
+        if width==390:
+            page.locator("#nv-hero-video").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+            wait_until(page,"()=>{const v=document.querySelector('#nv-hero-video');return v.readyState>=2 && v.currentTime>0 && !v.paused && v.duration>12 && v.duration<15 && v.muted && v.loop}")
+            page.locator("#nv-hero-video-toggle").tap()
+            wait_until(page,"()=>document.querySelector('#nv-hero-video').paused")
+            page.locator("#nv-hero-video-toggle").tap()
+            wait_until(page,"()=>!document.querySelector('#nv-hero-video').paused")
         page.locator(".nv-project-video-wrap").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
         wait_until(page,"()=>document.body.classList.contains('nv-video-in-view')")
         print("before",width,page.evaluate("""()=>({inner:[innerWidth,innerHeight],client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,wide:[...document.querySelectorAll("body *")].filter(el=>{const r=el.getBoundingClientRect();return r.width>0 && r.right>document.documentElement.clientWidth+2}).slice(0,12).map(el=>({tag:el.tagName,cls:String(el.className).slice(0,80),right:Math.round(el.getBoundingClientRect().right)}))})"""))
