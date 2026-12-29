@@ -33,6 +33,8 @@ with sync_playwright() as p:
         ctx.route("**/*",lambda route: route.continue_() if route.request.url.startswith("http://127.0.0.1:") else route.abort())
         page=ctx.new_page()
         page.goto(url,wait_until="domcontentloaded")
+        marks=page.evaluate("""()=>[...document.querySelectorAll('.site-loader .brand-symbol,.header .brand-symbol,.footer-grid .brand-symbol')].map(el=>({bg:getComputedStyle(el).backgroundColor,blend:getComputedStyle(el).mixBlendMode,shadow:getComputedStyle(el).boxShadow}))""")
+        assert len(marks)>=3 and all(m["bg"]=="rgba(0, 0, 0, 0)" and m["blend"]=="screen" and m["shadow"]=="none" for m in marks),marks
         page.locator("button[data-nv-choice=en]").click()
         assert page.locator("#nv-hero-video").count()==1
         assert page.locator("#nv-hero-video source").get_attribute("src").endswith("hero-project-highlights-mobile.mp4")
