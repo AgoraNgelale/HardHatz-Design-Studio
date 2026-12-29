@@ -8,6 +8,10 @@ import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[2]
+# Safari hardware decoders need sane H.264 profile and level signaling.
+asset=ROOT/"assets/previews/nevada-silver-construction/hero-project-highlights-mobile.mp4"
+data=asset.read_bytes(); avcc=data.index(b"avcC")+4
+assert data[avcc]==1 and data[avcc+1]==66 and data[avcc+3]<=31, "Hero MP4 must use baseline H.264 level 3.1 or lower"
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 server=socketserver.TCPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(ROOT)))
@@ -31,10 +35,11 @@ with sync_playwright() as p:
         page.goto(url,wait_until="domcontentloaded")
         page.locator("button[data-nv-choice=en]").click()
         assert page.locator("#nv-hero-video").count()==1
-        assert page.locator("#nv-hero-video source").get_attribute("src").endswith("hero-project-highlights.mp4")
+        assert page.locator("#nv-hero-video source").get_attribute("src").endswith("hero-project-highlights-mobile.mp4")
         if width==390:
             page.locator("#nv-hero-video").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
             wait_until(page,"()=>{const v=document.querySelector('#nv-hero-video');return v.readyState>=2 && v.currentTime>0 && !v.paused && v.duration>12 && v.duration<15 && v.muted && v.loop}")
+            assert page.locator("#nv-hero-fallback").is_hidden()
             page.locator("#nv-hero-video-toggle").tap()
             wait_until(page,"()=>document.querySelector('#nv-hero-video').paused")
             page.locator("#nv-hero-video-toggle").tap()
