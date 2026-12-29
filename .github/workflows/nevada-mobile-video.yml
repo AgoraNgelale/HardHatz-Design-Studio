@@ -1,0 +1,25 @@
+name: Nevada Silver mobile video QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/previews/nevada-silver-construction/project-videos.js'
+      - 'tools/acquisition/test_nevada_mobile_video.py'
+      - '.github/workflows/nevada-mobile-video.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install playwright
+      - run: python tools/acquisition/test_nevada_mobile_video.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nevada-video-mobile-screenshots
+          path: /tmp/nv-video-*.png
+          if-no-files-found: ignore

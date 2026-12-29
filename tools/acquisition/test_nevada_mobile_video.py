@@ -1,0 +1,49 @@
+"""Mobile-specific, isolated UI test for the Nevada Silver native video player."""
+import functools
+import http.server
+import socketserver
+import threading
+import shutil
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parents[2]
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*args): pass
+server=socketserver.TCPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(ROOT)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f"http://127.0.0.1:{server.server_address[1]}/assets/previews/nevada-silver-construction/#featured-film"
+with sync_playwright() as p:
+    executable=shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+    assert executable,"Runner chrome executable missing"
+    browser=p.chromium.launch(executable_path=executable,args=["--no-sandbox"])
+    for width,height in [(390,844),(320,568),(844,390)]:
+        ctx=browser.new_context(viewport={"width":width,"height":height},is_mobile=True,has_touch=True,device_scale_factor=1)
+        ctx.route("**/*",lambda route: route.continue_() if route.request.url.startswith("http://127.0.0.1:") else route.abort())
+        page=ctx.new_page()
+        page.goto(url,wait_until="domcontentloaded")
+        page.locator("button[data-nv-choice=en]").click()
+        page.locator("#nv-video-fullscreen").click()
+        page.wait_for_function("document.querySelector('.nv-project-video-wrap').classList.contains('nv-video-expanded')")
+        detail=page.evaluate("""()=>{const w=document.querySelector('.nv-project-video-wrap'),v=document.querySelector('#nv-project-video'),b=document.querySelector('#nv-video-fullscreen'),r=w.getBoundingClientRect(),br=b.getBoundingClientRect(),vr=v.getBoundingClientRect();return {viewport:[innerWidth,innerHeight],rect:[r.x,r.y,r.width,r.height],toolbar:[br.x,br.y,br.width,br.height],video:[vr.x,vr.y,vr.width,vr.height],overflow:document.documentElement.scrollWidth>innerWidth,cta:getComputedStyle(document.querySelector('.nv-mobile-cta')).visibility}}""")
+        print(width,height,detail)
+        assert detail["toolbar"][1]+detail["toolbar"][3]<=height+1,detail
+        assert detail["toolbar"][0]+detail["toolbar"][2]<=width+1,detail
+        assert detail["video"][1]+detail["video"][3]<=height+1,detail
+        assert not detail["overflow"],detail
+        assert detail["cta"]=="hidden",detail
+        page.screenshot(path=f"/tmp/nv-video-fullscreen-{width}.png")
+        page.locator("#nv-video-toggle").click()
+        page.wait_for_function("document.querySelector('video').readyState>=2 && !document.querySelector('video').paused && document.querySelector('video').currentTime>0",timeout=15000)
+        page.locator("#nv-video-seek").fill("7")
+        page.wait_for_function("document.querySelector('video').currentTime>=6")
+        page.locator("#nv-video-fullscreen").click()
+        assert not page.evaluate("document.querySelector('.nv-project-video-wrap').classList.contains('nv-video-expanded')"),"must exit expanded mode"
+        page.locator('button[data-video="./nighttime-backyard.mp4"]').click()
+        page.wait_for_function("document.querySelector('video').currentSrc.endsWith('nighttime-backyard.mp4') && document.querySelector('video').readyState>=2")
+        assert page.evaluate("document.querySelector('.nv-project-choice.is-active').dataset.video.endsWith('nighttime-backyard.mp4')")
+        page.locator('.nv-project-video-wrap').scroll_into_view_if_needed()
+        page.screenshot(path=f"/tmp/nv-video-inline-{width}.png")
+        ctx.close()
+    browser.close()
+server.shutdown()
+print("PASS: 390px portrait, 320px portrait and 844px landscape")
