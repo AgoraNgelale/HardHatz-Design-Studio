@@ -207,3 +207,24 @@ dialog::backdrop,#fg-language-dialog::backdrop{background:#000c!important}
 :focus-visible{outline-color:#e1e4e7!important}
 @media(max-width:900px){.header .nav nav{background:#111315!important;border-color:#3b3e42!important}.header .nav nav a{color:#f4f5f6!important}}
 @media(max-width:650px){.fg-proof-strip{background:linear-gradient(to bottom,#141619 0,#141619 25px,#101113 25px,#101113 100%)!important}}
+
+/* Two-button mobile contact dock, visible on every page; never hides page content. */
+.nv-mobile-cta{display:none}
+@media(max-width:767px){
+ body{padding-bottom:calc(75px + env(safe-area-inset-bottom,0px))!important}
+ .nv-mobile-cta{position:fixed;z-index:80;bottom:0;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;min-height:72px;padding-bottom:env(safe-area-inset-bottom,0px);background:#0b0c0d;border-top:1px solid #777b80;box-shadow:0 -8px 32px #0008}
+ .nv-mobile-cta button{display:flex;justify-content:center;align-items:center;gap:8px;min-width:0;min-height:72px;border:0;border-radius:0;margin:0;padding:12px 9px;text-align:left;cursor:pointer;font-family:inherit;line-height:1.1;transition:background .18s,filter .18s}
+ .nv-bottom-call{background:linear-gradient(150deg,#f7f8f9 0%,#c7cbd0 100%);color:#101113;box-shadow:inset 0 1px 0 #fff}
+ .nv-bottom-call:hover,.nv-bottom-call:active{background:linear-gradient(150deg,#fff,#e0e3e6);color:#101113}
+ .nv-bottom-quote{background:#24262a;color:#f4f5f6;border-left:1px solid #777b80!important}
+ .nv-bottom-quote:hover,.nv-bottom-quote:active{background:#34373b}
+ .nv-bottom-icon{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border-radius:50%;background:#1b1d20;color:#fff;box-shadow:0 3px 10px #17191b55}
+ .nv-bottom-icon svg{width:21px;height:21px}
+ .nv-bottom-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+ .nv-bottom-copy strong{font-size:clamp(13px,3.8vw,17px);font-weight:850;letter-spacing:-.025em;line-height:1.1;white-space:normal}
+ .nv-bottom-copy small{font-size:clamp(10px,2.65vw,12px);font-weight:650;color:inherit;opacity:.85;white-space:nowrap;line-height:1.2}
+ .nv-bottom-arrow{width:19px;height:19px;flex:0 0 19px;opacity:.9}
+ .nv-mobile-cta button:focus-visible{outline:3px solid #8aa9cf!important;outline-offset:-4px}
+}
+@media(max-width:350px){.nv-mobile-cta button{gap:6px;padding:10px 6px}.nv-bottom-icon{flex-basis:32px;width:32px;height:32px}.nv-bottom-icon svg{width:18px;height:18px}.nv-bottom-arrow{width:15px;flex-basis:15px}.nv-bottom-copy small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.nv-mobile-cta button{transition:none}}
