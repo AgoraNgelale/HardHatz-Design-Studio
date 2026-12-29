@@ -31,6 +31,7 @@ with sync_playwright() as p:
         page.goto(url,wait_until="domcontentloaded")
         page.locator("button[data-nv-choice=en]").click()
         page.locator(".nv-project-video-wrap").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+        wait_until(page,"()=>document.body.classList.contains('nv-video-in-view')")
         page.screenshot(path=f"/tmp/nv-video-before-{width}.png")
         page.locator("#nv-video-fullscreen").tap()
         wait_until(page,"()=>document.querySelector('.nv-project-video-wrap').classList.contains('nv-video-expanded')")

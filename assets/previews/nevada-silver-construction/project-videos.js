@@ -4,6 +4,11 @@
  const mobile=()=>matchMedia("(max-width:767px), (pointer:coarse)").matches,lang=()=>document.documentElement.lang==="es",reduce=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
  let expanded=false,previousFocus=null,expected=37,returnScroll=0;
  video.controls=false;controls.hidden=false;
+ // Suppress floating UI only while the video occupies the mobile viewport.
+ if("IntersectionObserver" in window){
+   const observer=new IntersectionObserver(entries=>{const entry=entries[0];document.body.classList.toggle("nv-video-in-view",mobile()&&entry.isIntersecting&&entry.intersectionRatio>=.12)}, {threshold:[0,.12,.25,.5]});
+   observer.observe(wrap);
+ }
  function format(n){n=Number.isFinite(n)?Math.floor(n):0;return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
  function playback(){const paused=video.paused||video.ended;toggle.querySelector(".nv-control-play").hidden=!paused;toggle.querySelector(".nv-control-pause").hidden=paused;toggle.setAttribute("aria-label",lang()?(paused?"Reproducir video":"Pausar video"):(paused?"Play video":"Pause video"));overlay.setAttribute("aria-label",lang()?"Reproducir video":"Play project video");seek.setAttribute("aria-label",lang()?"Posición del video":"Video playback position")}
  function timeline(){const duration=Number.isFinite(video.duration)&&video.duration>0?video.duration:expected;seek.max=duration;seek.value=Math.min(video.currentTime||0,duration);seek.disabled=!(video.readyState>=1);seek.setAttribute("aria-valuetext",format(video.currentTime)+" / "+format(duration));time.textContent=format(video.currentTime)+" / "+format(duration)}
