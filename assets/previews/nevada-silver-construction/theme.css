@@ -237,3 +237,5 @@ dialog::backdrop,#fg-language-dialog::backdrop{background:#000c!important}
 
 /* Keep the live review widget isolated; show verified static reviews until it loads. */
 .nv-live-widget{height:0;overflow:hidden;visibility:hidden;width:100%}.nv-live-widget iframe{width:100%;border:0;display:block;height:480px;background:transparent;border-radius:12px}.nv-live-widget.is-ready{height:auto;visibility:visible;margin:0 0 22px}.nv-live-widget.is-ready+.nv-review-grid{display:none}.nv-live-widget.is-ready iframe{min-height:250px}
+
+html[lang=es] .nv-live-widget.is-ready{display:none}html[lang=es] .nv-live-widget.is-ready+.nv-review-grid{display:grid}

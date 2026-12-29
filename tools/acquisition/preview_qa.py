@@ -16,12 +16,16 @@ ROOT=Path(__file__).resolve().parents[2]
 BASE="https://agorangelale.github.io/HardHatz-Design-Studio/"
 PREFIX=urlsplit(BASE).path
 PREVIEWS="assets/previews/"
+WIDGET_HELPER="assets/previews/nevada-silver-construction/review-widget.html"
+WIDGET_HOME="assets/previews/nevada-silver-construction/index.html"
+WIDGET_SCRIPT="https://widget.trustmary.com/CF_4NgW34"
+WIDGET_CSP="default-src 'none'; script-src 'self' https://widget.trustmary.com https://embed.trustmary.com https://*.trustmary.com 'unsafe-inline'; style-src 'unsafe-inline' https://*.trustmary.com https://fonts.googleapis.com; img-src https: data:; connect-src https://*.trustmary.com; font-src https: data:; frame-src https://*.trustmary.com; form-action 'none'; base-uri 'none'; object-src 'none'"
 PILOT=("superior-septic-pumping-rentals-hh0260","best-way-septic-service-35e24827","herring-septic-service-2b74f20b","jim-s-liquid-waste-hauling-7e47723b")
 
 class Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.ids=[];self.refs=[];self.forms=[];self.robots=[];self.csp=[];self.title=[];self.in_title=False;self.desc=[];self.h1=0
+        self.ids=[];self.refs=[];self.forms=[];self.robots=[];self.csp=[];self.title=[];self.in_title=False;self.desc=[];self.h1=0;self.iframes=[]
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if a.get("id"):self.ids.append(a["id"])
@@ -32,6 +36,7 @@ class Page(HTMLParser):
             if a.get("name")=="description":self.desc.append(a.get("content",""))
             if a.get("http-equiv","").lower()=="content-security-policy":self.csp.append(a.get("content",""))
         if tag=="form":self.forms.append(a)
+        if tag=="iframe":self.iframes.append(a)
         if tag=="a" and a.get("href"):self.refs.append(("link",a["href"]))
         if tag in {"img","script","source","iframe","embed","object"}:
             for k in ("src","data"):
@@ -45,10 +50,16 @@ class Page(HTMLParser):
     def handle_data(self,s):
         if self.in_title:self.title.append(s)
 
-def inspect(markup):
+def inspect(markup,path=None):
     p=Page();p.feed(markup);errors=[]
     if not {"noindex","nofollow"}<=set(p.robots):errors.append("index protection")
-    if not any("connect-src 'none'" in c and "form-action 'none'" in c for c in p.csp):errors.append("demo CSP")
+    if path==WIDGET_HELPER:
+        if p.csp!=[WIDGET_CSP]:errors.append("isolated widget CSP")
+        if p.forms or p.iframes:errors.append("isolated widget form or nested frame")
+        if p.refs!=[("asset","./trustmary-frame.js")]:errors.append("unexpected isolated widget asset")
+    elif not any("connect-src 'none'" in c and "form-action 'none'" in c for c in p.csp):errors.append("demo CSP")
+    if path==WIDGET_HOME and any(f.get("src")=="./review-widget.html" for f in p.iframes):
+        if not all(set(f.get("sandbox","").split())=={"allow-scripts","allow-popups","allow-popups-to-escape-sandbox"} and f.get("referrerpolicy")=="no-referrer" for f in p.iframes if f.get("src")=="./review-widget.html"):errors.append("unsafe review widget frame")
     if len(p.ids)!=len(set(p.ids)):errors.append("duplicate IDs")
     if not "".join(p.title).strip():errors.append("missing title")
     if not any(x.strip() for x in p.desc):errors.append("missing description")
@@ -69,7 +80,7 @@ def verify_site(folder):
     errors=[];pages=sorted(folder.rglob("*.html"));assets=set();titles=set()
     if not (folder/"index.html").is_file() or len(pages)<2:errors.append("missing home or subpages")
     for f in pages:
-        rel=f.relative_to(ROOT).as_posix();p,issues=inspect(f.read_text(encoding="utf-8"))
+        rel=f.relative_to(ROOT).as_posix();p,issues=inspect(f.read_text(encoding="utf-8"),rel)
         errors.extend(f"{rel}: {e}" for e in issues)
         title="".join(p.title).strip()
         if title in titles:errors.append(f"{rel}: repeated title")
@@ -96,7 +107,7 @@ def live_check(path,html):
             if r.status!=200:return f"{path}: HTTP {r.status}"
             if html:
                 content=r.read(3_000_000).decode("utf-8")
-                _,errors=inspect(content)
+                _,errors=inspect(content,path)
                 if errors:return f"{path}: live "+", ".join(errors)
                 if content.strip()!=(ROOT/path).read_text(encoding="utf-8").strip():return f"{path}: deployment not current"
             else:
